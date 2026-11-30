@@ -283,6 +283,20 @@ jobs:
             diff "$RUNNER_TEMP/mtimes-before.txt" "$RUNNER_TEMP/mtimes-after.txt" || true
           fi
 
+      # Deploys don't touch Speed Optimizer's page cache, so visitors keep getting pre-deploy
+      # HTML until someone purges. Clear it once the files are live.
+      # Non-fatal: the deploy already succeeded; a failed purge only needs a manual purge.
+      - name: Purge page cache (Speed Optimizer file + dynamic cache)
+        if: ${{ github.event_name == 'push' || inputs.dry_run_only == false }}
+        env:
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          if ssh -o BatchMode=yes sg-deploy "cd '$DEPLOY_PATH' && wp sg purge"; then
+            echo "OK - page cache purged"
+          else
+            echo "::warning::Cache purge failed - purge manually: WP Admin > Speed Optimizer > Caching > Purge (visitors may see old pages until then)"
+          fi
+
       - name: Upload deploy log
         if: always()
         uses: actions/upload-artifact@v4
@@ -547,6 +561,20 @@ jobs:
           else
             echo "::warning::mtimes differ - expected only for files whose content actually changed"
             diff "$RUNNER_TEMP/mtimes-before.txt" "$RUNNER_TEMP/mtimes-after.txt" || true
+          fi
+
+      # Deploys don't touch Speed Optimizer's page cache, so visitors keep getting pre-deploy
+      # HTML until someone purges. Clear it once the files are live.
+      # Non-fatal: the deploy already succeeded; a failed purge only needs a manual purge.
+      - name: Purge page cache (Speed Optimizer file + dynamic cache)
+        if: ${{ github.event_name == 'push' || inputs.dry_run_only == false }}
+        env:
+          DEPLOY_PATH_PROD: ${{ secrets.DEPLOY_PATH_PROD }}
+        run: |
+          if ssh -o BatchMode=yes sg-deploy "cd '$DEPLOY_PATH_PROD' && wp sg purge"; then
+            echo "OK - page cache purged"
+          else
+            echo "::warning::Cache purge failed - purge manually: WP Admin > Speed Optimizer > Caching > Purge (visitors may see old pages until then)"
           fi
 
       - name: Upload deploy log
