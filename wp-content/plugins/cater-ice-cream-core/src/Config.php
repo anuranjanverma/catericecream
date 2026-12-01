@@ -29,9 +29,9 @@ final class Config {
 			// legal company stays Frosty Yummy LLC; WordPress accounts and records are unchanged.
 			'business_contact'   => 'Alex Frost',
 			'business_phone'     => '424-235-4942',
-			// Public email: the working address stays until the company-domain mailbox is supplied.
+			// Public email: the company mailbox (owner, 2026-12-01).
 			// Independent of the enquiry recipient, sender and Reply-To (Enquiries → Settings).
-			'business_email'     => 'ceo.frostyyummy@gmail.com',
+			'business_email'     => 'support@catericecream.com',
 			'business_location'  => 'Los Angeles, California',
 			// Notification recipient, not a sender or login identity. Local/staging mail is captured.
 			'operator_recipient' => 'anuranjan.verma25@gmail.com',
@@ -47,6 +47,9 @@ final class Config {
 			'social_facebook'    => '',
 			'social_tiktok'      => '',
 			'social_yelp'        => '',
+			// Google Business Profile (owner, 2026-12-01; Knowledge Graph id /g/11z_3bh6y9). Used only
+			// as schema sameAs (search-engine data); never displayed on pages, so the footer is unchanged.
+			'profile_google'     => 'https://www.google.com/search?kgmid=/g/11z_3bh6y9',
 		);
 	}
 

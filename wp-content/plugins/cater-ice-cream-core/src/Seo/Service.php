@@ -31,6 +31,7 @@ use CIC\Content\Catalog;
 use CIC\Content\ViewModel;
 use CIC\Locations\Routes;
 use CIC\Locations\Service as Locations;
+use CIC\Site\Contact;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -46,6 +47,7 @@ final class Service {
 		// SearchAction (the site has no search feature; search results are noindex).
 		add_filter( 'wpseo_exclude_from_sitemap_by_post_ids', array( $this, 'sitemap_exclusions' ) );
 		add_filter( 'wpseo_schema_organization', array( $this, 'organization' ) );
+		add_filter( 'wpseo_schema_breadcrumb', array( $this, 'breadcrumb_names' ) );
 		add_filter( 'disable_wpseo_json_ld_search', '__return_true' );
 	}
 
@@ -89,6 +91,53 @@ final class Service {
 		foreach ( array( 'name', 'legalName', 'telephone' ) as $key ) {
 			if ( ! empty( $provider[ $key ] ) ) {
 				$data[ $key ] = $provider[ $key ];
+			}
+		}
+		// GEO audit 2026-12-01: identity links and contact details that are already public on the
+		// site (Header, Footer & Contact). No address, rating or opening hours.
+		$contact = Contact::get();
+		$same_as = array_values( array_unique( array_merge( (array) ( $data['sameAs'] ?? array() ), $contact['same_as'] ) ) );
+		if ( $same_as ) {
+			$data['sameAs'] = $same_as;
+		}
+		// Description: Yoast's "Organization description" wins; else the homepage's reviewed meta description.
+		$front = (int) get_option( 'page_on_front' );
+		$desc  = $front ? trim( (string) get_post_meta( $front, '_yoast_wpseo_metadesc', true ) ) : '';
+		if ( empty( $data['description'] ) && '' !== $desc && false === strpos( $desc, '%%' ) ) {
+			$data['description'] = $desc;
+		}
+		if ( '' !== $contact['email'] && empty( $data['email'] ) ) {
+			$data['email'] = $contact['email'];
+		}
+		if ( ! empty( $provider['telephone'] ) && empty( $data['contactPoint'] ) ) {
+			$point = array(
+				'@type'             => 'ContactPoint',
+				'telephone'         => $provider['telephone'],
+				'contactType'       => 'customer service',
+				'areaServed'        => 'US-CA',
+				'availableLanguage' => 'English',
+			);
+			if ( '' !== $contact['email'] ) {
+				$point['email'] = $contact['email'];
+			}
+			$data['contactPoint'] = $point;
+		}
+		return $data;
+	}
+
+	/**
+	 * Breadcrumb names as plain text: Yoast passes titles through with HTML entities
+	 * ("Dippin&#8217; Dots"); structured data needs the characters themselves.
+	 *
+	 * @param mixed $data Yoast BreadcrumbList piece.
+	 * @return mixed
+	 */
+	public function breadcrumb_names( $data ) {
+		if ( is_array( $data ) && ! empty( $data['itemListElement'] ) && is_array( $data['itemListElement'] ) ) {
+			foreach ( $data['itemListElement'] as $i => $item ) {
+				if ( isset( $item['name'] ) && is_string( $item['name'] ) ) {
+					$data['itemListElement'][ $i ]['name'] = html_entity_decode( $item['name'], ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+				}
 			}
 		}
 		return $data;

@@ -41,6 +41,7 @@ final class Plugin {
 		( new Content\Service() )->register();
 		( new Locations\Service() )->register();
 		( new Seo\Service() )->register();
+		( new Seo\LlmsTxt() )->register();
 		( new Enquiries\Service() )->register();
 		( new Sheets\Service() )->register();
 		( new Analytics\Service() )->register();
