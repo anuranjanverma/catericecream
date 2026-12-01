@@ -125,7 +125,7 @@ let browser;
 		await page.keyboard.press( 'Enter' );
 		const faq = await page.$eval( '.cic-accordion__item', ( d ) => d.open );
 		const contactLinks = await page.$$eval( 'main a[href^="tel:"], main a[href^="mailto:"]', ( a ) => Array.from( new Set( a.map( ( x ) => x.getAttribute( 'href' ) ) ) ) );
-		check( 'B6 Contact FAQ opens from the keyboard; call/email links use the configured values only', faq && 2 === contactLinks.length && contactLinks.includes( 'tel:+14242354942' ) && contactLinks.includes( 'mailto:ceo.frostyyummy@gmail.com' ), { faq, contactLinks } );
+		check( 'B6 Contact FAQ opens from the keyboard; call/email links use the configured values only', faq && 2 === contactLinks.length && contactLinks.includes( 'tel:+14242354942' ) && contactLinks.includes( 'mailto:support@catericecream.com' ), { faq, contactLinks } );
 
 		// ---- Mobile navigation ----
 		await page.setViewport( { width: 390, height: 900, deviceScaleFactor: 1 } );
@@ -185,7 +185,7 @@ let browser;
 			overflow: document.documentElement.scrollWidth - window.innerWidth,
 		} ) );
 		const anonPolicy = await head( BASE + '/website-terms/' );
-		check( 'B10 policy draft preview (logged in): pending label, outline from headings + Contact, configured email; still a public 404', pol.pending && 'About this website|Enquiries and quotes|Website content|Contact' === pol.toc.join( '|' ) && pol.mail.includes( 'ceo.frostyyummy@gmail.com' ) && pol.overflow <= 0 && 404 === anonPolicy, { pol, anonPolicy } );
+		check( 'B10 policy draft preview (logged in): pending label, outline from headings + Contact, configured email; still a public 404', pol.pending && 'About this website|Enquiries and quotes|Website content|Contact' === pol.toc.join( '|' ) && pol.mail.includes( 'support@catericecream.com' ) && pol.overflow <= 0 && 404 === anonPolicy, { pol, anonPolicy } );
 		await admin.close();
 	} finally {
 		try {

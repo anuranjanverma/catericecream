@@ -10,7 +10,8 @@
  *   - A venue this importer added once is never added again after an admin deleted it
  *     (option cic_venues_starter_20261121).
  *   - Unknown city keys and occasion keys are reported, never created.
- * Status of new rows: draft (default; never shown on staging/production) or approved (owner choice).
+ * New rows are always Draft (never shown on staging/production): every venue is approved one by one
+ * in Service Areas → Venues after the owner checks it (2026-12-01; the "approved" import option was removed).
  * Rollback deletes only rows this importer added that are still Draft and unedited.
  *
  * @package CIC
@@ -48,7 +49,7 @@ final class VenueImporter {
 	 *
 	 * @return array{added: int, exists: int, removed_before: int, unknown_cities: string[], unknown_occasions: string[], errors: string[], by_city: array<string, int>}
 	 */
-	public static function run( bool $dry = true, string $status = 'draft' ): array {
+	public static function run( bool $dry = true ): array {
 		$report = array( 'added' => 0, 'exists' => 0, 'removed_before' => 0, 'unknown_cities' => array(), 'unknown_occasions' => array(), 'errors' => array(), 'by_city' => array() );
 		$data   = self::data();
 		if ( ! $data ) {
@@ -59,7 +60,7 @@ final class VenueImporter {
 			$report['errors'][] = 'The location or venue tables are not installed.';
 			return $report;
 		}
-		$status = in_array( $status, array( 'draft', 'approved' ), true ) ? $status : 'draft';
+		$status = 'draft';
 		$repo   = new DatabaseRepository();
 		$known  = array_keys( VenueStore::occasions() );
 		$added  = (array) get_option( self::OPTION, array() ); // "city-key|search key" => venue id.

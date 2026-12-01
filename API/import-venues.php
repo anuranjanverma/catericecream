@@ -9,8 +9,8 @@
  *   - Writing needs the form button (POST + nonce). Never cached, never indexed.
  *   - Add-only (CIC\Locations\VenueImporter): existing venues and admin edits are never changed,
  *     venues an admin deleted are never re-added. Creates the venue table if it is missing.
- *   - New venues are Draft by default (never shown on staging/production); "Approved" is an
- *     explicit owner choice on the form. Rollback removes only untouched starter Drafts.
+ *   - New venues are always Draft (never shown on staging/production); each one is approved in
+ *     Service Areas → Venues after checking (2026-12-01). Rollback removes only untouched starter Drafts.
  *
  * @package CIC
  */
@@ -40,9 +40,8 @@ $cic_status = 'draft';
 if ( $cic_ready && 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
 	check_admin_referer( 'cic_api_import_venues' );
 	$cic_action = isset( $_POST['do'] ) ? sanitize_key( wp_unslash( $_POST['do'] ) ) : '';
-	$cic_status = isset( $_POST['status'] ) && 'approved' === $_POST['status'] ? 'approved' : 'draft';
 	if ( 'import' === $cic_action ) {
-		$cic_result = VenueImporter::run( false, $cic_status );
+		$cic_result = VenueImporter::run( false );
 	} elseif ( 'rollback' === $cic_action ) {
 		$cic_result = VenueImporter::rollback( false );
 	}
@@ -119,9 +118,7 @@ button.secondary{background:#fff;color:#b32d2e;border-color:#b32d2e}small{color:
 			<form method="post" action="<?php echo esc_url( $cic_self ); ?>">
 				<?php wp_nonce_field( 'cic_api_import_venues' ); ?>
 				<input type="hidden" name="do" value="import">
-				<p><strong>Status for the new venues</strong></p>
-				<label><input type="radio" name="status" value="draft" checked> Draft — not shown on staging or the live site until approved in Service Areas → Venues (recommended)</label>
-				<label><input type="radio" name="status" value="approved"> Approved — shown immediately. <small>The names were drafted from general knowledge and are not verified.</small></label>
+				<p>New venues are added as <strong>Draft</strong>: not shown on staging or the live site. The names were drafted from general knowledge and are not verified, so check each one, then approve it in Service Areas → Venues.</p>
 				<p><button type="submit">Import venues</button></p>
 			</form>
 		<?php endif; ?>

@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 final class Contact {
 
 	/** Public keys edited on the Header, Footer & Contact screen. */
-	public const PUBLIC_KEYS = array( 'business_name', 'legal_entity', 'business_contact', 'business_phone', 'business_email', 'business_location', 'quote_label', 'quote_url', 'call_label', 'availability_note', 'website_label', 'social_instagram', 'social_facebook', 'social_tiktok', 'social_yelp' );
+	public const PUBLIC_KEYS = array( 'business_name', 'legal_entity', 'business_contact', 'business_phone', 'business_email', 'business_location', 'quote_label', 'quote_url', 'call_label', 'availability_note', 'website_label', 'social_instagram', 'social_facebook', 'social_tiktok', 'social_yelp', 'profile_google' );
 
 	public const SOCIAL = array(
 		'social_instagram' => 'Instagram',
@@ -52,6 +52,9 @@ final class Contact {
 			'availability_note' => (string) $c['availability_note'],
 			'website_label'     => (string) $c['website_label'],
 			'social'            => $social,
+			// Profiles that identify the business to search engines (schema sameAs): the displayed
+			// social profiles plus the Google Business Profile (schema only, never displayed).
+			'same_as'           => array_values( array_unique( array_filter( array_merge( wp_list_pluck( $social, 'url' ), array( (string) $c['profile_google'] ) ) ) ) ),
 		);
 	}
 
@@ -120,16 +123,17 @@ final class Contact {
 				case 'social_facebook':
 				case 'social_tiktok':
 				case 'social_yelp':
+				case 'profile_google':
 					$value = '' === $raw ? '' : esc_url_raw( $raw, array( 'https' ) );
 					if ( '' !== $raw && '' === $value ) {
-						$errors[] = sprintf( __( '%s link must start with https://; the previous value was kept.', 'cater-ice-cream-core' ), self::SOCIAL[ $key ] );
+						$errors[] = sprintf( __( '%s link must start with https://; the previous value was kept.', 'cater-ice-cream-core' ), self::SOCIAL[ $key ] ?? __( 'Google Business Profile', 'cater-ice-cream-core' ) );
 						continue 2;
 					}
 					break;
 				default:
 					$value = mb_substr( sanitize_text_field( $raw ), 0, 200 );
 			}
-			if ( '' === $value && ! str_starts_with( $key, 'social_' ) && 'business_email' !== $key && 'business_phone' !== $key ) {
+			if ( '' === $value && ! str_starts_with( $key, 'social_' ) && 'profile_google' !== $key && 'business_email' !== $key && 'business_phone' !== $key ) {
 				$value = $defaults[ $key ];
 			}
 			$clean[ $key ] = $value;

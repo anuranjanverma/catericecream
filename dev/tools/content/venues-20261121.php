@@ -7,7 +7,6 @@
  * Usage:
  *   wp eval-file dev/tools/content/venues-20261121.php dry-run
  *   wp eval-file dev/tools/content/venues-20261121.php                  (new venues as Draft)
- *   wp eval-file dev/tools/content/venues-20261121.php status=approved  (owner decision only)
  *   wp eval-file dev/tools/content/venues-20261121.php rollback [dry-run]
  *
  * @package CIC
@@ -19,7 +18,7 @@ use CIC\Locations\VenueImporter;
 
 $cic_args   = (array) ( $args ?? array() );
 $cic_dry    = in_array( 'dry-run', $cic_args, true );
-$cic_status = in_array( 'status=approved', $cic_args, true ) ? 'approved' : 'draft';
+$cic_status = 'draft'; // Always Draft (2026-12-01): approve each venue in Service Areas → Venues.
 
 if ( ! class_exists( VenueImporter::class ) ) {
 	WP_CLI::error( 'The Cater Ice Cream core plugin is not active. Nothing changed.' );
@@ -34,7 +33,7 @@ if ( in_array( 'rollback', $cic_args, true ) ) {
 	return;
 }
 
-$cic_r = VenueImporter::run( $cic_dry, $cic_status );
+$cic_r = VenueImporter::run( $cic_dry );
 foreach ( $cic_r['errors'] as $cic_e ) {
 	WP_CLI::warning( $cic_e );
 }
