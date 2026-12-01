@@ -203,6 +203,7 @@ final class Forms {
 			. '<div class="cic-qf__grid">[cic_field phone][cic_field contact_pref]</div>'
 			. '<h3 class="cic-qf__subhead">' . esc_html__( 'Pick your favorites, or let us help you choose.', 'cater-ice-cream-core' ) . '</h3>'
 			. '[cic_field treats][cic_field treats_unsure]'
+			. '<div class="cic-qf__consents">[cic_field consent_transactional_sms][cic_field consent_transactional_email]</div>'
 			. '<div class="cic-qf__nav cic-qf__nav--continue cic-js-only"><p class="cic-qf__consent">' . esc_html__( 'By continuing, you agree that we may contact you about your event.', 'cater-ice-cream-core' ) . self::privacy_link() . '</p><button type="button" class="cic-button" data-cic-next>' . esc_html__( 'Continue', 'cater-ice-cream-core' ) . ' <span aria-hidden="true">→</span></button><p class="cic-qf__failure" data-cic-failure role="alert" hidden></p></div>'
 			. '</fieldset>'
 			. $step( 2, __( 'Your event', 'cater-ice-cream-core' ), '' )
@@ -211,6 +212,7 @@ final class Forms {
 			. '<div class="cic-qf__grid">[cic_field location][cic_field location_detail]</div>'
 			. '<div class="cic-qf__secondary">[cic_field venue][cic_field serve_time][cic_field serve_duration]</div>'
 			. '<p class="cic-qf__note">' . esc_html__( 'We’ll confirm service for your exact event location and date.', 'cater-ice-cream-core' ) . '</p>'
+			. '<div class="cic-qf__consents">[cic_field consent_marketing]</div>'
 			. '<p class="cic-qf__privacy">' . self::privacy() . '</p>'
 			. '<div class="cic-qf__nav cic-qf__nav--send"><button type="button" class="cic-qf__back cic-js-only" data-cic-back>← ' . esc_html__( 'Back to your details', 'cater-ice-cream-core' ) . '</button>[cic_guard cic_guard][cic_submit cic_submit]</div>'
 			. '<p class="cic-qf__after">' . esc_html__( 'This is a quote request, not a booking. We’ll confirm availability, pricing and serving details with you.', 'cater-ice-cream-core' ) . '</p>'
@@ -256,6 +258,9 @@ final class Forms {
 			'your_email'      => array( 'type' => 'email', 'label' => __( 'Email address', 'cater-ice-cream-core' ), 'placeholder' => __( 'you@example.com', 'cater-ice-cream-core' ), 'required' => true, 'max' => 190, 'autocomplete' => 'email' ),
 			'phone'           => array( 'type' => 'tel', 'label' => __( 'Phone', 'cater-ice-cream-core' ), 'optional' => $opt, 'placeholder' => __( '(818) 555-0100', 'cater-ice-cream-core' ), 'max' => 25, 'autocomplete' => 'tel', 'help' => __( 'Needed if you would like us to call you.', 'cater-ice-cream-core' ) ),
 			'contact_pref'    => array( 'type' => 'radio', 'label' => __( 'Preferred contact method', 'cater-ice-cream-core' ), 'options' => array( 'email' => __( 'Email', 'cater-ice-cream-core' ), 'phone' => __( 'Phone', 'cater-ice-cream-core' ) ), 'default' => 'email' ),
+			'consent_transactional_sms'   => array( 'type' => 'check', 'label' => __( 'I agree to receive transactional SMS messages regarding my inquiries and services.', 'cater-ice-cream-core' ), 'default' => '1' ),
+			'consent_transactional_email' => array( 'type' => 'check', 'label' => __( 'I agree to receive transactional emails regarding my inquiries and services.', 'cater-ice-cream-core' ), 'default' => '1' ),
+			'consent_marketing'           => array( 'type' => 'check', 'label' => __( 'I agree to receive marketing and promotional SMS messages and Emails.', 'cater-ice-cream-core' ), 'default' => '1' ),
 			'notes'           => array( 'type' => 'textarea', 'label' => __( 'Additional notes', 'cater-ice-cream-core' ), 'optional' => $opt, 'placeholder' => __( 'Anything else we should know about your event?', 'cater-ice-cream-core' ), 'max' => 1500 ),
 			'topic'           => array( 'type' => 'select', 'label' => __( 'Topic', 'cater-ice-cream-core' ), 'placeholder' => __( 'Select a topic', 'cater-ice-cream-core' ), 'options' => Validator::TOPICS, 'required' => true ),
 			'message'         => array( 'type' => 'textarea', 'label' => __( 'Message', 'cater-ice-cream-core' ), 'placeholder' => __( 'How can we help?', 'cater-ice-cream-core' ), 'required' => true, 'max' => 3000, 'rows' => 5 ),
