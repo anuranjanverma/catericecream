@@ -1256,6 +1256,22 @@ legend.cic-field__label {
 	color: var(--cic-color-link);
 }
 
+/* Consent checkboxes: stacked, with the box aligned to the first line of each label. */
+.cic-qf__consents {
+	display: grid;
+	gap: 0.25rem;
+	margin: 0 0 0.75rem;
+}
+
+.cic-qf__consents .cic-check {
+	align-items: flex-start;
+}
+
+.cic-qf__consents .cic-check input {
+	flex: none;
+	margin-top: 0.3em;
+}
+
 .cic-qf__failure {
 	flex-basis: 100%;
 	margin: 0;
