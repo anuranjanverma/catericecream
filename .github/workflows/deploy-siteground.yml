@@ -134,17 +134,63 @@ jobs:
           ssh sg-deploy 'echo "connected as $(whoami)"'
           ssh sg-deploy "test -d '$DEPLOY_PATH' && echo 'target exists' || (echo '::error::DEPLOY_PATH missing'; exit 1)"
 
+      - name: Git delta - what changed in this commit
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --deepen=1 origin >/dev/null 2>&1 || true
+          if git rev-parse -q --verify HEAD^ >/dev/null; then
+            git diff --name-status --no-renames HEAD^ HEAD | tee "$RUNNER_TEMP/delta.txt"
+          else
+            echo "(no parent commit available)"
+            : > "$RUNNER_TEMP/delta.txt"
+          fi
+          echo "delta added:   $(grep -c '^A' "$RUNNER_TEMP/delta.txt" || true)"
+          echo "delta changed: $(grep -c '^M' "$RUNNER_TEMP/delta.txt" || true)"
+          echo "delta deleted: $(grep -c '^D' "$RUNNER_TEMP/delta.txt" || true)"
+
+      - name: Snapshot target mtimes (before)
+        env:
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          set -euo pipefail
+          P="$DEPLOY_PATH $DEPLOY_PATH/index.php $DEPLOY_PATH/wp-content $DEPLOY_PATH/wp-content/plugins $DEPLOY_PATH/wp-content/themes"
+          ssh -o BatchMode=yes sg-deploy "stat -c '%y  %n' $P" > "$RUNNER_TEMP/mtimes-before.txt" 2>&1 || true
+          cat "$RUNNER_TEMP/mtimes-before.txt"
+
       - name: Preflight - rsync dry-run
         env:
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
         run: |
           set -euo pipefail
-          rsync -az --no-times --omit-dir-times --checksum --dry-run --itemize-changes --stats \
+          rsync -az --checksum --no-times --omit-dir-times --dry-run --itemize-changes --stats \
             -e "ssh -F $HOME/.ssh/config" \
             --exclude-from=.deployignore \
             ./ "sg-deploy:$DEPLOY_PATH/" | tee "$RUNNER_TEMP/dryrun.txt"
           echo "---- dry-run summary ----"
           grep -E 'Number of (files|regular files transferred)|Total file size' "$RUNNER_TEMP/dryrun.txt" || true
+
+      - name: Apply deletions - files deleted in git are removed from the server
+        if: ${{ github.event_name == 'push' || inputs.dry_run_only == false }}
+        env:
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          set -euo pipefail
+          [ -s "$RUNNER_TEMP/delta.txt" ] || { echo "no git delta - nothing to delete"; exit 0; }
+          while IFS=$'\t' read -r st path; do
+            [ "$st" = "D" ] || continue
+            rel="$path"
+            rel="${rel#}"
+            case "$rel" in
+              .github/*|docs/*|dev/*|handoff/*|scripts/*|tests/*|src/*|node_modules/*|*.md|*.docx|.deployignore|.gitignore) echo "skip (never deployed): $path"; continue ;;
+            esac
+            target="$DEPLOY_PATH/$rel"
+            if ssh -o BatchMode=yes sg-deploy "test -e '$target'"; then
+              ssh -o BatchMode=yes sg-deploy "rm -f -- '$target'"
+              echo "REMOVED  $path"
+            else
+              echo "ABSENT   $path"
+            fi
+          done < "$RUNNER_TEMP/delta.txt"
 
       - name: Deploy (rsync, no --delete)
         if: ${{ inputs.dry_run_only != true }}
@@ -152,7 +198,7 @@ jobs:
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
         run: |
           set -euo pipefail
-          rsync -az --no-times --omit-dir-times --checksum --itemize-changes --stats \
+          rsync -az --checksum --no-times --omit-dir-times --itemize-changes --stats \
             -e "ssh -F $HOME/.ssh/config" \
             --exclude-from=.deployignore \
             ./ "sg-deploy:$DEPLOY_PATH/"
@@ -187,6 +233,55 @@ jobs:
           fi
 
           echo "OK - every deployed file matches the repo by checksum (verified over SSH, no HTTP)."
+
+      - name: Live verify - changed paths and sentinel timestamps on the server
+        env:
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          set -euo pipefail
+          echo "--- sentinels (existing files must keep their old timestamps) ---"
+          P="$DEPLOY_PATH $DEPLOY_PATH/index.php $DEPLOY_PATH/wp-content $DEPLOY_PATH/wp-content/plugins $DEPLOY_PATH/wp-content/themes"
+          for p in $P; do
+            ssh -o BatchMode=yes sg-deploy "stat -c '   %y  %n' '$p'" 2>/dev/null || echo "   (missing) $p"
+          done
+          echo "--- git delta vs server ---"
+          [ -s "$RUNNER_TEMP/delta.txt" ] || { echo "(empty delta)"; exit 0; }
+          while IFS=$'\t' read -r st path; do
+            rel="$path"
+            rel="${rel#}"
+            case "$rel" in
+              .github/*|docs/*|dev/*|handoff/*|scripts/*|tests/*|src/*|node_modules/*|*.md|*.docx|.deployignore|.gitignore) continue ;;
+            esac
+            target="$DEPLOY_PATH/$rel"
+            if [ "$st" = "D" ]; then
+              if ssh -o BatchMode=yes sg-deploy "test -e '$target'"; then
+                echo "RESULT still-present (unexpected): $path"
+              else
+                echo "RESULT removed: $path"
+              fi
+            elif ssh -o BatchMode=yes sg-deploy "test -f '$target'"; then
+              echo "RESULT $st present: $path"
+              ssh -o BatchMode=yes sg-deploy "stat -c '   mtime=%y size=%s  %n' '$target'; sha256sum '$target'"
+            else
+              echo "RESULT missing (unexpected): $path"
+            fi
+          done < "$RUNNER_TEMP/delta.txt"
+
+      - name: Check target mtimes (after)
+        if: ${{ github.event_name == 'push' || inputs.dry_run_only == false }}
+        env:
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          set -euo pipefail
+          P="$DEPLOY_PATH $DEPLOY_PATH/index.php $DEPLOY_PATH/wp-content $DEPLOY_PATH/wp-content/plugins $DEPLOY_PATH/wp-content/themes"
+          ssh -o BatchMode=yes sg-deploy "stat -c '%y  %n' $P" > "$RUNNER_TEMP/mtimes-after.txt" 2>&1 || true
+          cat "$RUNNER_TEMP/mtimes-after.txt"
+          if diff -q "$RUNNER_TEMP/mtimes-before.txt" "$RUNNER_TEMP/mtimes-after.txt" > /dev/null; then
+            echo "OK - mtimes unchanged: no existing file or folder was rewritten"
+          else
+            echo "::warning::mtimes differ - expected only for files whose content actually changed"
+            diff "$RUNNER_TEMP/mtimes-before.txt" "$RUNNER_TEMP/mtimes-after.txt" || true
+          fi
 
       - name: Upload deploy log
         if: always()
@@ -305,17 +400,63 @@ jobs:
           ssh sg-deploy 'echo "connected as $(whoami)"'
           ssh sg-deploy "test -d '$DEPLOY_PATH_PROD' && echo 'target exists' || (echo '::error::DEPLOY_PATH_PROD missing'; exit 1)"
 
+      - name: Git delta - what changed in this commit
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --deepen=1 origin >/dev/null 2>&1 || true
+          if git rev-parse -q --verify HEAD^ >/dev/null; then
+            git diff --name-status --no-renames HEAD^ HEAD | tee "$RUNNER_TEMP/delta.txt"
+          else
+            echo "(no parent commit available)"
+            : > "$RUNNER_TEMP/delta.txt"
+          fi
+          echo "delta added:   $(grep -c '^A' "$RUNNER_TEMP/delta.txt" || true)"
+          echo "delta changed: $(grep -c '^M' "$RUNNER_TEMP/delta.txt" || true)"
+          echo "delta deleted: $(grep -c '^D' "$RUNNER_TEMP/delta.txt" || true)"
+
+      - name: Snapshot target mtimes (before)
+        env:
+          DEPLOY_PATH_PROD: ${{ secrets.DEPLOY_PATH_PROD }}
+        run: |
+          set -euo pipefail
+          P="$DEPLOY_PATH_PROD $DEPLOY_PATH_PROD/index.php $DEPLOY_PATH_PROD/wp-content $DEPLOY_PATH_PROD/wp-content/plugins $DEPLOY_PATH_PROD/wp-content/themes"
+          ssh -o BatchMode=yes sg-deploy "stat -c '%y  %n' $P" > "$RUNNER_TEMP/mtimes-before.txt" 2>&1 || true
+          cat "$RUNNER_TEMP/mtimes-before.txt"
+
       - name: Preflight - rsync dry-run
         env:
           DEPLOY_PATH_PROD: ${{ secrets.DEPLOY_PATH_PROD }}
         run: |
           set -euo pipefail
-          rsync -az --no-times --omit-dir-times --checksum --dry-run --itemize-changes --stats \
+          rsync -az --checksum --no-times --omit-dir-times --dry-run --itemize-changes --stats \
             -e "ssh -F $HOME/.ssh/config" \
             --exclude-from=.deployignore \
             ./ "sg-deploy:$DEPLOY_PATH_PROD/" | tee "$RUNNER_TEMP/dryrun.txt"
           echo "---- dry-run summary ----"
           grep -E 'Number of (files|regular files transferred)|Total file size' "$RUNNER_TEMP/dryrun.txt" || true
+
+      - name: Apply deletions - files deleted in git are removed from the server
+        if: ${{ github.event_name == 'push' || inputs.dry_run_only == false }}
+        env:
+          DEPLOY_PATH_PROD: ${{ secrets.DEPLOY_PATH_PROD }}
+        run: |
+          set -euo pipefail
+          [ -s "$RUNNER_TEMP/delta.txt" ] || { echo "no git delta - nothing to delete"; exit 0; }
+          while IFS=$'\t' read -r st path; do
+            [ "$st" = "D" ] || continue
+            rel="$path"
+            rel="${rel#}"
+            case "$rel" in
+              .github/*|docs/*|dev/*|handoff/*|scripts/*|tests/*|src/*|node_modules/*|*.md|*.docx|.deployignore|.gitignore) echo "skip (never deployed): $path"; continue ;;
+            esac
+            target="$DEPLOY_PATH_PROD/$rel"
+            if ssh -o BatchMode=yes sg-deploy "test -e '$target'"; then
+              ssh -o BatchMode=yes sg-deploy "rm -f -- '$target'"
+              echo "REMOVED  $path"
+            else
+              echo "ABSENT   $path"
+            fi
+          done < "$RUNNER_TEMP/delta.txt"
 
       - name: Deploy (rsync, no --delete)
         if: ${{ inputs.dry_run_only != true }}
@@ -323,7 +464,7 @@ jobs:
           DEPLOY_PATH_PROD: ${{ secrets.DEPLOY_PATH_PROD }}
         run: |
           set -euo pipefail
-          rsync -az --no-times --omit-dir-times --checksum --itemize-changes --stats \
+          rsync -az --checksum --no-times --omit-dir-times --itemize-changes --stats \
             -e "ssh -F $HOME/.ssh/config" \
             --exclude-from=.deployignore \
             ./ "sg-deploy:$DEPLOY_PATH_PROD/"
@@ -358,6 +499,55 @@ jobs:
           fi
 
           echo "OK - every deployed file matches the repo by checksum (verified over SSH, no HTTP)."
+
+      - name: Live verify - changed paths and sentinel timestamps on the server
+        env:
+          DEPLOY_PATH_PROD: ${{ secrets.DEPLOY_PATH_PROD }}
+        run: |
+          set -euo pipefail
+          echo "--- sentinels (existing files must keep their old timestamps) ---"
+          P="$DEPLOY_PATH_PROD $DEPLOY_PATH_PROD/index.php $DEPLOY_PATH_PROD/wp-content $DEPLOY_PATH_PROD/wp-content/plugins $DEPLOY_PATH_PROD/wp-content/themes"
+          for p in $P; do
+            ssh -o BatchMode=yes sg-deploy "stat -c '   %y  %n' '$p'" 2>/dev/null || echo "   (missing) $p"
+          done
+          echo "--- git delta vs server ---"
+          [ -s "$RUNNER_TEMP/delta.txt" ] || { echo "(empty delta)"; exit 0; }
+          while IFS=$'\t' read -r st path; do
+            rel="$path"
+            rel="${rel#}"
+            case "$rel" in
+              .github/*|docs/*|dev/*|handoff/*|scripts/*|tests/*|src/*|node_modules/*|*.md|*.docx|.deployignore|.gitignore) continue ;;
+            esac
+            target="$DEPLOY_PATH_PROD/$rel"
+            if [ "$st" = "D" ]; then
+              if ssh -o BatchMode=yes sg-deploy "test -e '$target'"; then
+                echo "RESULT still-present (unexpected): $path"
+              else
+                echo "RESULT removed: $path"
+              fi
+            elif ssh -o BatchMode=yes sg-deploy "test -f '$target'"; then
+              echo "RESULT $st present: $path"
+              ssh -o BatchMode=yes sg-deploy "stat -c '   mtime=%y size=%s  %n' '$target'; sha256sum '$target'"
+            else
+              echo "RESULT missing (unexpected): $path"
+            fi
+          done < "$RUNNER_TEMP/delta.txt"
+
+      - name: Check target mtimes (after)
+        if: ${{ github.event_name == 'push' || inputs.dry_run_only == false }}
+        env:
+          DEPLOY_PATH_PROD: ${{ secrets.DEPLOY_PATH_PROD }}
+        run: |
+          set -euo pipefail
+          P="$DEPLOY_PATH_PROD $DEPLOY_PATH_PROD/index.php $DEPLOY_PATH_PROD/wp-content $DEPLOY_PATH_PROD/wp-content/plugins $DEPLOY_PATH_PROD/wp-content/themes"
+          ssh -o BatchMode=yes sg-deploy "stat -c '%y  %n' $P" > "$RUNNER_TEMP/mtimes-after.txt" 2>&1 || true
+          cat "$RUNNER_TEMP/mtimes-after.txt"
+          if diff -q "$RUNNER_TEMP/mtimes-before.txt" "$RUNNER_TEMP/mtimes-after.txt" > /dev/null; then
+            echo "OK - mtimes unchanged: no existing file or folder was rewritten"
+          else
+            echo "::warning::mtimes differ - expected only for files whose content actually changed"
+            diff "$RUNNER_TEMP/mtimes-before.txt" "$RUNNER_TEMP/mtimes-after.txt" || true
+          fi
 
       - name: Upload deploy log
         if: always()
