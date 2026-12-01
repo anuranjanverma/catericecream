@@ -410,7 +410,14 @@ $cic_pick = static function ( array $list, string $seed ) {
 	return $list[ abs( crc32( $seed ) ) % count( $list ) ];
 };
 $cic_fill = static function ( string $text, array $vars ): string {
-	return strtr( $text, $vars );
+	$out  = strtr( $text, $vars );
+	$city = (string) ( $vars['{city}'] ?? '' );
+	// "a {city}" → "an Azusa / an Oak Park" when the name starts with a vowel sound (2026-12-01;
+	// same rule as dev/tools/content/city-articles-20261201.php). "a Universal City" stays.
+	if ( '' !== $city && preg_match( '/^(?:[AEIO]|U(?!ni|s[ae]|ra|tah))/', $city ) ) {
+		$out = (string) preg_replace( '/\b([Aa]) (?=' . preg_quote( $city, '/' ) . '\b)/u', '$1n ', $out );
+	}
+	return $out;
 };
 $cic_and = static function ( array $names ): string {
 	return count( $names ) > 1 ? implode( ', ', array_slice( $names, 0, -1 ) ) . ' and ' . end( $names ) : (string) ( $names[0] ?? '' );

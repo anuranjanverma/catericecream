@@ -147,9 +147,10 @@ final class LayoutPage {
 						'social_facebook'   => __( 'Facebook URL', 'cater-ice-cream-core' ),
 						'social_tiktok'     => __( 'TikTok URL', 'cater-ice-cream-core' ),
 						'social_yelp'       => __( 'Yelp URL', 'cater-ice-cream-core' ),
+						'profile_google'    => __( 'Google Business Profile URL', 'cater-ice-cream-core' ),
 					);
 					foreach ( $contact_fields as $key => $label ) :
-						$type = 'business_email' === $key ? 'email' : ( str_starts_with( $key, 'social_' ) ? 'url' : 'text' );
+						$type = 'business_email' === $key ? 'email' : ( str_starts_with( $key, 'social_' ) || 'profile_google' === $key ? 'url' : 'text' );
 						?>
 						<tr>
 							<th scope="row"><label for="cic-contact-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label></th>
@@ -159,6 +160,7 @@ final class LayoutPage {
 							<?php if ( 'business_phone' === $key ) : ?><p class="description"><?php esc_html_e( 'Shown as typed; call links use the international form automatically (for example tel:+14242354942).', 'cater-ice-cream-core' ); ?></p><?php endif; ?>
 							<?php if ( 'business_email' === $key ) : ?><p class="description"><?php esc_html_e( 'Shown on the website only. Inquiry notifications, the sender address and Reply-To are set separately under Enquiries → Settings, so changing this never reroutes notifications.', 'cater-ice-cream-core' ); ?></p><?php endif; ?>
 							<?php if ( str_starts_with( $key, 'social_' ) ) : ?><p class="description"><?php esc_html_e( 'Leave empty unless a real profile exists. Empty profiles are never displayed.', 'cater-ice-cream-core' ); ?></p><?php endif; ?>
+							<?php if ( 'profile_google' === $key ) : ?><p class="description"><?php esc_html_e( 'Not shown on pages. Tells search engines and AI tools that this profile belongs to the business (schema “sameAs”, together with the social links above).', 'cater-ice-cream-core' ); ?></p><?php endif; ?>
 							</td>
 						</tr>
 					<?php endforeach; ?>
