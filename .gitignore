@@ -29,6 +29,8 @@
 !/wp-content/plugins/
 /wp-content/plugins/*
 !/wp-content/plugins/cater-ice-cream-core/
+# Microsoft Bing IndexNow plugin (third-party, deployed by git so staging/live get the same version).
+!/wp-content/plugins/indexnow/
 !/wp-content/mu-plugins/
 /wp-content/mu-plugins/*
 !/wp-content/mu-plugins/cic-catalog-guard.php
