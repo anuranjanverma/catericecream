@@ -1,0 +1,677 @@
+/*
+ * Blog: listing (home.php / archive.php) and article (single.php).
+ * Design System tokens only (--cic-*, --wp--preset--*, --wp--custom--cic--*); no hard-coded
+ * colours or fonts. Loaded only on blog views (inc/blog.php).
+ */
+
+/* ------------------------------------------------------------------ *
+ * 1. Shared pieces: hero, chip, meta, placeholder
+ * ------------------------------------------------------------------ */
+.cic-blog-hero {
+	padding-block: calc(var(--cic-space) * 3) calc(var(--cic-space) * 2);
+	background-color: var(--wp--preset--color--surface-soft);
+}
+
+.cic-blog-hero__inner {
+	display: flex;
+	gap: 1rem;
+	align-items: flex-end;
+	justify-content: space-between;
+}
+
+.cic-blog-hero__text {
+	max-width: 44rem;
+	padding-bottom: 0.5rem;
+}
+
+.cic-blog-hero__text .cic-lead {
+	margin-bottom: 0;
+}
+
+.cic-blog-hero__title {
+	margin-block: 0 0.4em;
+}
+
+.cic-blog-hero__mascot {
+	display: none;
+	flex: none;
+	width: clamp(7rem, 16vw, 12rem);
+}
+
+.cic-blog-hero__mascot img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.cic-blog-chip {
+	display: inline-block;
+	margin: 0 0 0.75rem;
+	padding: 0.3rem 0.85rem;
+	border-radius: 999px;
+	background-color: color-mix(in srgb, var(--wp--preset--color--lavender) 30%, var(--wp--preset--color--surface-base));
+	color: var(--cic-color-heading);
+	font-size: 0.8125rem;
+	font-weight: var(--cic-weight-ui);
+	letter-spacing: 0.02em;
+	text-decoration: none;
+}
+
+a.cic-blog-chip {
+	position: relative;
+	z-index: 1;
+}
+
+a.cic-blog-chip:hover {
+	background-color: color-mix(in srgb, var(--wp--preset--color--lavender) 45%, var(--wp--preset--color--surface-base));
+}
+
+.cic-blog-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.5rem;
+	align-items: center;
+	margin: 0;
+	color: var(--cic-color-muted);
+	font-size: 0.875rem;
+}
+
+.cic-blog-meta .cic-icon {
+	width: 1.1rem;
+	height: 1.1rem;
+}
+
+.cic-blog-placeholder {
+	display: grid;
+	width: 100%;
+	height: 100%;
+	place-items: center;
+	background:
+		radial-gradient(circle at 20% 25%, color-mix(in srgb, var(--wp--preset--color--strawberry) 35%, transparent) 0 18%, transparent 19%),
+		radial-gradient(circle at 85% 80%, color-mix(in srgb, var(--wp--preset--color--lavender) 40%, transparent) 0 22%, transparent 23%),
+		var(--wp--preset--color--surface-soft);
+}
+
+.cic-blog-placeholder img,
+.cic-blog-card__media .cic-blog-placeholder img {
+	width: 38%;
+	max-width: 9rem;
+	height: auto;
+}
+
+@media (min-width: 768px) {
+	.cic-blog-hero__mascot {
+		display: block;
+	}
+}
+
+/* ------------------------------------------------------------------ *
+ * 2. Listing: filter, cards, grid, pagination
+ * ------------------------------------------------------------------ */
+.cic-blog-filter ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 0 0 2rem;
+	padding: 0;
+	list-style: none;
+}
+
+.cic-blog-filter a {
+	display: inline-flex;
+	min-height: 44px;
+	align-items: center;
+	padding: 0 1.1rem;
+	border: 1px solid var(--cic-color-border);
+	border-radius: 999px;
+	color: var(--cic-color-text);
+	font-weight: var(--cic-weight-ui);
+	text-decoration: none;
+}
+
+.cic-blog-filter a:hover {
+	border-color: var(--cic-color-action);
+}
+
+.cic-blog-filter a[aria-current="page"] {
+	border-color: var(--cic-color-action);
+	background-color: var(--cic-color-action);
+	color: var(--cic-color-on-action);
+}
+
+.cic-blog-card {
+	position: relative;
+	transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cic-blog-card:hover {
+	transform: translateY(-3px);
+}
+
+.cic-blog-card:focus-within {
+	outline: 3px solid var(--cic-color-focus);
+	outline-offset: 3px;
+}
+
+.cic-blog-card__media {
+	aspect-ratio: 16 / 10;
+	overflow: hidden;
+	background-color: var(--cic-color-surface-alt);
+}
+
+.cic-blog-card__media > img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.cic-blog-card__body {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	padding: calc(var(--cic-space) * 3);
+}
+
+.cic-blog-card__body .cic-blog-chip {
+	align-self: flex-start;
+}
+
+.cic-blog-card__title {
+	--cic-fs-min: 19;
+	--cic-fs-max: 22;
+	--cic-lh-min: 25;
+	--cic-lh-max: 28;
+	margin: 0 0 0.5em;
+}
+
+.cic-blog-card__title a {
+	color: var(--cic-color-heading);
+	text-decoration: none;
+}
+
+/* The title link covers the whole card; the chip/link inside sits above it. */
+.cic-blog-card__title a::after {
+	position: absolute;
+	inset: 0;
+	content: "";
+}
+
+.cic-blog-card__title a:focus-visible {
+	outline: none;
+}
+
+.cic-blog-card:hover .cic-blog-card__title a {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+.cic-blog-card__excerpt {
+	color: var(--cic-color-text);
+}
+
+.cic-blog-card .cic-blog-meta {
+	margin-top: auto;
+	padding-top: 0.75rem;
+}
+
+.cic-blog-card__more {
+	margin: 0.75rem 0 0;
+	color: var(--cic-color-link);
+	font-weight: var(--cic-weight-ui);
+}
+
+.cic-blog-card__more span {
+	display: inline-block;
+	transition: transform 0.2s ease;
+}
+
+.cic-blog-card:hover .cic-blog-card__more span {
+	transform: translateX(4px);
+}
+
+.cic-blog-card--featured {
+	margin-bottom: 2rem;
+}
+
+.cic-blog-card--featured .cic-blog-card__title {
+	--cic-fs-min: 24;
+	--cic-fs-max: 34;
+	--cic-lh-min: 30;
+	--cic-lh-max: 40;
+}
+
+.cic-blog-grid {
+	display: grid;
+	gap: 1.5rem;
+}
+
+.cic-blog-empty {
+	padding: 2rem;
+	border-radius: var(--cic-radius-card);
+	background-color: var(--wp--preset--color--surface-soft);
+	text-align: center;
+}
+
+.cic-blog-pagination {
+	margin-top: 2.5rem;
+}
+
+.cic-blog-pagination .nav-links,
+nav.cic-blog-pagination {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	align-items: center;
+	justify-content: center;
+}
+
+.cic-blog-pagination .page-numbers,
+nav.cic-blog-pagination > a,
+nav.cic-blog-pagination > span {
+	display: inline-flex;
+	min-width: 44px;
+	min-height: 44px;
+	align-items: center;
+	justify-content: center;
+	padding: 0 0.85rem;
+	border: 1px solid var(--cic-color-border);
+	border-radius: 999px;
+	color: var(--cic-color-text);
+	font-weight: var(--cic-weight-ui);
+	text-decoration: none;
+}
+
+.cic-blog-pagination a.page-numbers:hover {
+	border-color: var(--cic-color-action);
+}
+
+.cic-blog-pagination .current {
+	border-color: var(--cic-color-action);
+	background-color: var(--cic-color-action);
+	color: var(--cic-color-on-action);
+}
+
+.cic-blog-pagination .dots {
+	border-color: transparent;
+}
+
+@media (min-width: 640px) {
+	.cic-blog-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (min-width: 900px) {
+	.cic-blog-card--featured {
+		display: grid;
+		grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+	}
+
+	.cic-blog-card--featured .cic-blog-card__media {
+		aspect-ratio: auto;
+		min-height: 22rem;
+	}
+
+	.cic-blog-card--featured .cic-blog-card__body {
+		justify-content: center;
+		padding: calc(var(--cic-space) * 5);
+	}
+
+	.cic-blog-card--featured .cic-blog-meta {
+		margin-top: 0.5rem;
+	}
+}
+
+@media (min-width: 1024px) {
+	.cic-blog-grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 2rem;
+	}
+}
+
+/* ------------------------------------------------------------------ *
+ * 3. Article
+ * ------------------------------------------------------------------ */
+.cic-blog-hero--post {
+	text-align: center;
+}
+
+.cic-blog-hero__post {
+	display: flex;
+	max-width: 52rem;
+	flex-direction: column;
+	align-items: center;
+}
+
+.cic-blog-hero__post .cic-breadcrumbs ol {
+	justify-content: center;
+}
+
+.cic-blog-hero__post .cic-lead {
+	max-width: 40rem;
+	margin: 0 auto 1rem;
+}
+
+.cic-blog-hero__post .cic-blog-meta {
+	justify-content: center;
+}
+
+.cic-blog-hero--has-image {
+	padding-bottom: calc(var(--cic-space) * 12);
+}
+
+.cic-blog-post__figure {
+	max-width: 60rem;
+	margin-top: calc(var(--cic-space) * -9);
+	margin-bottom: 0;
+}
+
+.cic-blog-post__figure img {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	object-fit: cover;
+	border-radius: var(--cic-radius-image);
+	box-shadow: var(--wp--custom--cic--component--card-shadow);
+}
+
+.cic-blog-post__figure figcaption {
+	margin-top: 0.5rem;
+	text-align: center;
+}
+
+.cic-blog-post__grid {
+	display: grid;
+	gap: 2.5rem;
+	align-items: start;
+}
+
+.cic-blog-post__article {
+	min-width: 0;
+	max-width: 46rem;
+}
+
+.cic-blog-post__back {
+	margin: 2.5rem 0 0;
+	padding-top: 1.5rem;
+	border-top: 1px solid var(--cic-color-border);
+}
+
+/* Readable long-form text. */
+.cic-prose {
+	font-size: 1.0625rem;
+	line-height: 1.75;
+}
+
+.cic-prose > :first-child {
+	margin-top: 0;
+}
+
+.cic-prose h2 {
+	--cic-fs-min: 24;
+	--cic-fs-max: 30;
+	--cic-lh-min: 30;
+	--cic-lh-max: 38;
+	margin: 2.25em 0 0.6em;
+	scroll-margin-top: 1rem;
+}
+
+.cic-prose h3 {
+	--cic-fs-min: 19;
+	--cic-fs-max: 22;
+	--cic-lh-min: 26;
+	--cic-lh-max: 30;
+	margin: 1.75em 0 0.5em;
+}
+
+.cic-prose p,
+.cic-prose ul,
+.cic-prose ol {
+	margin-bottom: 1.15em;
+}
+
+.cic-prose ul,
+.cic-prose ol {
+	padding-left: 1.35em;
+}
+
+.cic-prose li {
+	margin-bottom: 0.45em;
+	padding-left: 0.2em;
+}
+
+.cic-prose ul li::marker {
+	color: var(--cic-color-action);
+}
+
+.cic-prose ol li::marker {
+	color: var(--cic-color-action);
+	font-weight: var(--cic-weight-strong);
+}
+
+.cic-prose a {
+	color: var(--cic-color-link);
+	font-weight: var(--cic-weight-ui);
+}
+
+.cic-prose blockquote {
+	margin: 2em 0;
+	padding: 1.25rem 1.5rem;
+	border-left: 4px solid var(--cic-color-decor);
+	border-radius: 0 var(--cic-radius-card) var(--cic-radius-card) 0;
+	background-color: var(--wp--preset--color--surface-soft);
+	color: var(--cic-color-heading);
+	font-family: var(--cic-font-heading);
+	font-size: 1.2rem;
+}
+
+.cic-prose blockquote > :last-child {
+	margin-bottom: 0;
+}
+
+.cic-prose img,
+.cic-prose figure img {
+	border-radius: var(--cic-radius-image);
+}
+
+.cic-prose figure {
+	margin: 2em 0;
+}
+
+.cic-prose figcaption {
+	margin-top: 0.5rem;
+	color: var(--cic-color-muted);
+	font-size: 0.875rem;
+	text-align: center;
+}
+
+.cic-prose hr {
+	margin: 2.5em 0;
+	border: 0;
+	border-top: 1px solid var(--cic-color-border);
+}
+
+.cic-prose table {
+	width: 100%;
+	margin: 2em 0;
+	border-collapse: collapse;
+	font-size: 0.95rem;
+}
+
+.cic-prose th,
+.cic-prose td {
+	padding: 0.65rem 0.75rem;
+	border-bottom: 1px solid var(--cic-color-border);
+	text-align: left;
+}
+
+.cic-prose th {
+	color: var(--cic-color-heading);
+}
+
+/* Sidebar */
+.cic-blog-aside {
+	display: grid;
+	gap: 1.5rem;
+}
+
+.cic-blog-toc {
+	display: none;
+	padding: 1.25rem;
+	border-radius: var(--cic-radius-card);
+	background-color: var(--wp--preset--color--surface-soft);
+}
+
+.cic-blog-toc__title {
+	margin: 0 0 0.5rem;
+	color: var(--cic-color-heading);
+	font-family: var(--cic-font-heading);
+	font-size: 1.15rem;
+}
+
+.cic-blog-toc ol {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.cic-blog-toc a {
+	display: block;
+	padding: 0.45rem 0.75rem;
+	border-left: 2px solid var(--cic-color-border);
+	color: var(--cic-color-text);
+	font-size: 0.9375rem;
+	line-height: 1.4;
+	text-decoration: none;
+}
+
+.cic-blog-toc a:hover {
+	border-left-color: var(--cic-color-action);
+	background-color: var(--wp--preset--color--surface-base);
+	color: var(--cic-color-heading);
+}
+
+.cic-blog-quote {
+	position: relative;
+	display: grid;
+	gap: 0.25rem;
+	justify-items: start;
+	padding: 1.5rem;
+	overflow: hidden;
+	border: var(--wp--custom--cic--component--card-border);
+	border-radius: var(--cic-radius-card);
+	background-color: var(--cic-color-surface);
+	box-shadow: var(--wp--custom--cic--component--card-shadow);
+}
+
+.cic-blog-quote__mascot {
+	width: 4.5rem;
+}
+
+.cic-blog-quote__mascot img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.cic-blog-quote__title {
+	margin: 0.25rem 0 0;
+	color: var(--cic-color-heading);
+	font-family: var(--cic-font-heading);
+	font-size: 1.35rem;
+	line-height: 1.25;
+}
+
+.cic-blog-quote .cic-button {
+	margin-top: 0.5rem;
+}
+
+.cic-blog-quote__phone {
+	display: inline-flex;
+	gap: 0.4rem;
+	align-items: center;
+	min-height: 44px;
+	color: var(--cic-color-link);
+	font-weight: var(--cic-weight-ui);
+	text-decoration: none;
+}
+
+.cic-blog-quote__phone .cic-icon {
+	width: 1.1rem;
+	height: 1.1rem;
+}
+
+/* Related */
+.cic-blog-related {
+	background-color: var(--wp--preset--color--surface-soft);
+}
+
+.cic-blog-related__title {
+	margin: 0 0 1.5rem;
+}
+
+@media (min-width: 1024px) {
+	.cic-blog-post__grid {
+		grid-template-columns: minmax(0, 1fr) 19rem;
+		gap: 4rem;
+	}
+
+	.cic-blog-post__article {
+		justify-self: center;
+		width: 100%;
+	}
+
+	.cic-blog-aside {
+		position: sticky;
+		top: calc(var(--cic-header-visible, var(--cic-header-offset, 0px)) + 1.5rem);
+	}
+
+	.cic-blog-toc {
+		display: block;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.cic-blog-card,
+	.cic-blog-card__more span {
+		transition: none;
+	}
+
+	.cic-blog-card:hover {
+		transform: none;
+	}
+
+	.cic-blog-card:hover .cic-blog-card__more span {
+		transform: none;
+	}
+}
+
+/* Long article titles: the breadcrumb's last item repeats the H1 just below, so small screens
+   show only the trail (Home / Blog) instead of wrapping a second line. */
+@media (max-width: 767px) {
+	.cic-blog-hero__post .cic-breadcrumbs li:last-child {
+		display: none;
+	}
+}
+
+/* Wide comparison tables in articles: keep words whole and let the table scroll sideways inside
+   its block on narrow screens (the page itself never scrolls horizontally). */
+.cic-prose .wp-block-table {
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 767px) {
+	.cic-prose .wp-block-table th,
+	.cic-prose .wp-block-table td {
+		min-width: 7.5rem;
+		word-break: normal;
+		overflow-wrap: normal;
+	}
+
+	.cic-prose .wp-block-table th:first-child,
+	.cic-prose .wp-block-table td:first-child {
+		min-width: 6rem;
+	}
+}

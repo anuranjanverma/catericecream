@@ -36,6 +36,29 @@ Git: `7f2cbc3` Phase 00–01 baseline; `ccc05e9` Phase 02; `d055da2` Phase 03; `
 
 ---
 
+## Blog listing + article templates (owner request, 2026-12-05)
+
+**Built and checked locally; not committed, not deployed.** Live `/blogs/` and posts used the bare `index.php` fallback (title + excerpt only). Theme-only change, no new settings or meta.
+
+- Theme: `home.php` (Posts page) + `archive.php` (category/tag/author/date archives of posts; other archives fall back to `index.php`) → `template-parts/blog/listing.php` (soft hero with breadcrumbs + mascot, category chips only when ≥2 categories have posts, featured newest post on page 1, 3/2/1-column card grid, pill pagination, call panel). `single.php` (posts only; other types fall back to `index.php`): centred hero (breadcrumbs, category chip, H1, excerpt as lead, date / "Updated" / reading time), optional featured image, ~46rem prose column, sticky sidebar from 1024 px with "On this page" (H2 anchors, ≥3 headings) and a quote card, "Keep reading" (3 related, same category first), call panel. Shared `template-parts/blog/card.php`, `cta.php`; helpers + enqueue in `inc/blog.php`; styles `assets/css/blog.css` (tokens only; loaded only on blog views).
+- Decisions: no author byline (only author is a login name), no comments/share widgets; posts without a featured image show a branded mascot placeholder, never a stand-in photo; quote and phone from Header, Footer & Contact; Yoast still owns Article schema/meta.
+- Local DB (owner go-ahead, mirrors live): backup `C:\laragon\backup\catericecream\blog-preview-20261205-150309\`; created page "Blogs" `/blogs/` (#1784) as Posts page; published #1245–#1248 locally ("Hello world!" stays draft).
+- Verified: PHP lint on all new files; browser screenshots at 1440 / 768 / 486 (Chrome minimum width) for listing and article; no horizontal overflow; TOC anchors resolve; no new debug-log entries. phase09 review 7/8 (R8 pre-existing: production ZIPs now loaded).
+- Pending owner: one real photo per post (featured image), optional intro text for the Blogs page (its excerpt), deploy.
+
+### Blog batch 2026-12-05: ten "Planning Tips" articles (posts 05–14)
+
+**Written, imported and published locally; NOT on live, not committed.** Brief: research, write, illustrate and publish 10 articles on live. Live publishing is blocked: no SSH/WP-CLI on the host from here, no application password, `gh` not authenticated, and the CI deploy ships code only.
+
+- Content: `docs/content/blog/05-…14-*.md` (front matter = Yoast title, meta description, focus keyphrase, excerpt, image, alt, caption; `## Sources`; editor notes excluded from import), `EDITORIAL_MAP_2026-12-05.md` (Semrush had no API units on 2026-12-05: no new metrics, none invented). Images: `docs/content/blog/images/` (crops of approved pack photos, which are AI recreations, captioned "Illustrative image."; inline DipN' Bananas trays photo is authentic). External sources checked in a browser; dead school-district pages removed.
+- Code (one implementation for local and live): `CIC\Content\BlogBatch` (add-only Drafts by slug/title, media reused by `_cic_asset_id`, sequential verified publish, rollback = back to Draft, nothing deleted); data in core plugin `data/blog-20261205/` (built by `dev/tools/content/blog-batch-build-20261205.php`); CLI `dev/tools/content/blog-posts-20261205.php [publish|unpublish] [dry-run]`; browser `API/import-blog-posts.php` (login + manage_options/publish_posts/upload_files; GET = state; POST + nonce = import / publish / roll back; noindex, no-cache; purges SG cache).
+- Theme fix: comparison tables use auto layout and scroll sideways inside the block on phones (`blog.css`), instead of breaking words.
+- Local checks: logged-out GET/POST → 302 login; bad nonce → 403; browser import 10 → re-import 10 "kept" → publish 10 → rollback 10 → publish 10; temporary admin session revoked. Article QA 10/10 (HTTP 200, one H1, title, description, Article schema, featured image + alt + caption, local noindex, internal links 200, external links OK, tel link, no banned phrases); no horizontal overflow at 390/1440; seo-20261028 19/19; phase09 7/8 (R8 pre-existing).
+- To publish on live: commit + deploy the theme blog templates and the core plugin (owner approval), then open `/API/import-blog-posts.php` on live → Import → review drafts → Publish → verify URLs. Rollback: same page "Return … to Draft" (or CLI `unpublish`).
+- Pending owner: public author display name (only account "anur.v" shows in Article schema); real event photos; commit/deploy go-ahead.
+
+---
+
 ## Popular Event Venues (owner request, 2026-11-21)
 
 **Built and verified locally; not committed, not deployed.** Owner: section "Popular Event Venues" on all city pages (above "Explore nearby areas", max 12, 4 per row desktop / 2 mobile) and event pages (occasion's venues across served cities, max 32); draft a starter list; add the table. Backup before schema v7: `C:\laragon\backup\catericecream\venues-v7-20261121-132213\` (DB + wp-config + SHA256SUMS).
