@@ -206,7 +206,16 @@ try {
 	[ $cic_code, $cic_index ] = $cic_get( '/sitemap_index.xml' );
 	$cic_maps = $cic_locs( $cic_index );
 	$cic_bad  = array();
-	foreach ( array( 'post-sitemap', 'author-sitemap', 'category-sitemap', 'product_cat-sitemap', 'product_brand-sitemap', 'post_tag-sitemap' ) as $cic_no ) {
+	// Blog posts (2026-12-05): a post sitemap is expected once real articles are published; it must
+	// never carry the sample "Hello world!" post (checked below).
+	$cic_posts_live = (bool) get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'numberposts' => 1, 'fields' => 'ids', 'exclude' => array( 1 ) ) );
+	if ( $cic_posts_live ) {
+		[ , $cic_post_map ] = $cic_get( '/post-sitemap.xml' );
+		if ( false !== strpos( $cic_post_map, '/hello-world/' ) ) {
+			$cic_bad[] = 'post-sitemap.xml lists the sample post';
+		}
+	}
+	foreach ( array_merge( $cic_posts_live ? array() : array( 'post-sitemap' ), array( 'author-sitemap', 'category-sitemap', 'product_cat-sitemap', 'product_brand-sitemap', 'post_tag-sitemap' ) ) as $cic_no ) {
 		foreach ( $cic_maps as $cic_u ) {
 			if ( false !== strpos( $cic_u, '/' . $cic_no . '.xml' ) ) {
 				$cic_bad[] = $cic_u;
