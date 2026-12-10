@@ -36,6 +36,18 @@ Git: `7f2cbc3` Phase 00–01 baseline; `ccc05e9` Phase 02; `d055da2` Phase 03; `
 
 ---
 
+## Christmas Party event page (owner request, 2026-12-10)
+
+- New seasonal event `christmas` ("Christmas Party", Order 70, slug `christmas-party-ice-cream-catering`), composition `christmas` (hero-split → ribbon → feature → treats-brands → media → planning-band → quote-panel → photos) and Design System preset `christmas` (new tokens `holiday_red` #C8102E, `holiday_green` #1E6B45, `holiday_snow` #FFF4F3; brand plum text). Red ribbon band, candy-stripe hero edge, holly + line-snowflake motifs (static), occasion icon `gift`.
+- Seasonal listing: `cic_event_season` ("10-01:12-31", Los Angeles dates) → `Catalog::in_season()` / `listed_events()`. Out of season the event is left out of menus and event cards; its page stays live and it stays selectable in the quote form. The approved homepage grid never shows seasonal events (`event_cards( false )`, still six cards).
+- New event sections: `media` (reuses the treat Photos and videos section, click-to-play clips) and `photos` (bottom gallery, `Fields::EVENT_PHOTO_SLOTS` = 12, 2/3/4 per row).
+- Media: real photos/clip from the owner's holiday party folder (handoff, read only), chosen for sharpness and festive content; 14 WebP photos/poster + 1 MP4 in core plugin `data/christmas-20261210/` (built by `dev/tools/content/christmas-build-20261210.php`, SHA256SUMS). Blurry, duplicate and unsuitable shots and the short landscape clip were left out. Alt text/captions state only what is visible; the client/venue is never named in copy.
+- Install: `CIC\Content\ChristmasBatch` (add-only: seeder for the event + 4 pairings, media by asset key, empty fields only, menu link under Events; rollback = Draft). CLI `wp eval-file dev/tools/content/christmas-20261210.php [dry-run|unpublish|publish]`; live: `API/import-christmas.php` (admin login, POST + nonce, noindex/no-cache).
+- Local: DB backup `C:\laragon\backup\catericecream\christmas-20261210-115143\db.sql`; installed (event #1910, menu item #1929).
+- Verification: season boundaries tested (09-30 hidden, 10-01 → 12-31 shown, 01-01 hidden; wrap-around ranges). Tests: phase03 catalog 46/46, phase07 details 23/23 (expected counts updated to seven events / 28 pairings), design 51/51, venues 24/24, seo 19/19, phase09 review 7/8 (R8 is pre-existing: it expects no production ZIPs). Browser screenshots at 1440/768/390: no horizontal overflow. Not run: client-update `browser-test.cjs` (puppeteer-core not installed).
+
+---
+
 ## Blog listing + article templates (owner request, 2026-12-05)
 
 **Built and checked locally; not committed, not deployed.** Live `/blogs/` and posts used the bare `index.php` fallback (title + excerpt only). Theme-only change, no new settings or meta.

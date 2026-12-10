@@ -186,6 +186,7 @@ final class Catalog {
 		'prom'        => 'mirror-ball',
 		'corporate'   => 'briefcase',
 		'anniversary' => 'heart',
+		'christmas'   => 'gift',
 	);
 
 	/** Occasion icon for an event (quote tiles, treat occasion badges). */
@@ -202,6 +203,40 @@ final class Catalog {
 	 */
 	public static function event_rank(): array {
 		return array_flip( array_column( self::selectable_events(), 'id' ) );
+	}
+
+	/**
+	 * Seasonal events (2026-12-10, Christmas): the event's "Seasonal menu dates" field
+	 * (cic_event_season, "MM-DD:MM-DD", inclusive, may wrap the new year) limits when it appears in
+	 * menus and event cards. Empty or invalid = all year. Dates are Los Angeles dates. The page itself
+	 * stays published and indexable, and the event stays selectable in the quote form all year.
+	 *
+	 * @param int|null $now Unix time to test (tests); default now.
+	 */
+	public static function in_season( int $event_id, ?int $now = null ): bool {
+		$season = trim( (string) get_post_meta( $event_id, 'cic_event_season', true ) );
+		if ( ! preg_match( '/^(\d{2})-(\d{2}):(\d{2})-(\d{2})$/', $season, $m ) ) {
+			return true;
+		}
+		$today = ( new \DateTimeImmutable( '@' . ( $now ?? time() ) ) )->setTimezone( new \DateTimeZone( 'America/Los_Angeles' ) )->format( 'md' );
+		$from  = $m[1] . $m[2];
+		$to    = $m[3] . $m[4];
+		return $from <= $to ? ( $today >= $from && $today <= $to ) : ( $today >= $from || $today <= $to );
+	}
+
+	/**
+	 * Events to list in menus and card grids: selectable_events() without seasonal events that are
+	 * out of season. Quote options, validation and llms.txt keep using selectable_events().
+	 *
+	 * @return array<int, array{id: int, key: string, title: string, label: string}>
+	 */
+	public static function listed_events(): array {
+		return array_values( array_filter( self::selectable_events(), static fn( $e ) => self::in_season( (int) $e['id'] ) ) );
+	}
+
+	/** Whether an event has seasonal menu dates at all (in or out of season). */
+	public static function is_seasonal( int $event_id ): bool {
+		return (bool) preg_match( '/^\d{2}-\d{2}:\d{2}-\d{2}$/', trim( (string) get_post_meta( $event_id, 'cic_event_season', true ) ) );
 	}
 
 	/** Unique key for a post type, derived from a base string. */
