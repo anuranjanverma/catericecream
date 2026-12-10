@@ -509,7 +509,7 @@ final class SeedData {
 					'cic_about_inset_1'          => 'asset:classic-family',
 					'cic_about_inset_2'          => 'asset:corporate-friends',
 					'cic_about_story_heading'    => 'It starts with the occasion.',
-					'cic_about_story_text'       => "We're CaterIceCream.com, a staffed ice cream catering service in Southern California. The company behind the name is Frosty Yummy LLC.\n\nWe distribute Dippin' Dots, and we bring them to events along with DipN' Bananas, classic ice cream and frozen yogurt. Our team serves your guests, so you can stay with the people you invited.\n\nEvery event starts with a conversation about what you're celebrating, who's coming and where. From there, we help you pick the treats and plan the serving details for your quote.",
+					'cic_about_story_text'       => "We're CaterIceCream.com, a staffed ice cream catering service in Southern California. The company behind the name is Frosty Yummy, LLC.\n\nWe distribute Dippin' Dots, and we bring them to events along with DipN' Bananas, classic ice cream and frozen yogurt. Our team serves your guests, so you can stay with the people you invited.\n\nEvery event starts with a conversation about what you're celebrating, who's coming and where. From there, we help you pick the treats and plan the serving details for your quote.",
 					'cic_about_story_image'      => 'asset:birthday-adult-friends',
 					'cic_about_quote'            => "The treat is part of the story.\nThe people make the occasion.",
 					'cic_about_brands_heading'   => 'Favorite brands. More ways to celebrate.',
