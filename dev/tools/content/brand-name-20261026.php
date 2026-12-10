@@ -17,7 +17,7 @@
  *
  * Never touched: inquiries (Flamingo messages and contacts), CF7 form definitions (admin titles;
  * their mail tabs are unused), revisions, slugs, URLs, file names, technical identifiers
- * (e.g. "cater-ice-cream"), user accounts, and Frosty Yummy LLC (the legal name). Rows in the
+ * (e.g. "cater-ice-cream"), user accounts, and Frosty Yummy, LLC (the legal name). Rows in the
  * custom location/pairing tables are reported for editing in wp-admin, never written here.
  *
  * Matching: "Cater Ice Cream" with spacing/hyphen/case variants ("Cater Ice-Cream", "cater

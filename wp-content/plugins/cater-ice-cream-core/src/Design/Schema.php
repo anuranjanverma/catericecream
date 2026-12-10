@@ -49,6 +49,10 @@ final class Schema {
 			'treat_blush'      => array( 'slug' => 'treat-blush', 'label' => 'Treat blush surface', 'group' => 'accent', 'default' => '#FBEFF0' ),
 			'treat_mint'       => array( 'slug' => 'treat-mint', 'label' => 'Treat mint surface', 'group' => 'accent', 'default' => '#EBF8F5' ),
 			'treat_sky'        => array( 'slug' => 'treat-sky', 'label' => 'Treat sky surface', 'group' => 'accent', 'default' => '#EBF6FD' ),
+			// Christmas (2026-12-10): cheerful red and white with the brand plum text.
+			'holiday_red'      => array( 'slug' => 'holiday-red', 'label' => 'Holiday red', 'group' => 'accent', 'default' => '#C8102E', 'help' => 'Christmas accents and heading accent words. About 5.9:1 on white.' ),
+			'holiday_green'    => array( 'slug' => 'holiday-green', 'label' => 'Holiday evergreen', 'group' => 'accent', 'default' => '#1E6B45', 'help' => 'Small Christmas details (holly, ribbons). Decorative only.' ),
+			'holiday_snow'     => array( 'slug' => 'holiday-snow', 'label' => 'Holiday snow surface', 'group' => 'accent', 'default' => '#FFF4F3' ),
 		);
 	}
 
@@ -250,6 +254,18 @@ final class Schema {
 				),
 				'heading_weight'       => 600,
 				'heading_accent_style' => 'italic',
+			),
+			// Christmas (2026-12-10): red and white, snow-tinted bands, evergreen details; brand plum text.
+			'christmas'   => array(
+				'label' => 'Christmas',
+				'kind'  => 'event',
+				'roles' => array(
+					'surface_alt'    => 'holiday_snow',
+					'heading_accent' => 'holiday_red',
+					'accent'         => 'holiday_red',
+					'accent_2'       => 'holiday_green',
+					'decor'          => 'holiday_red',
+				),
 			),
 			'anniversary' => array(
 				'label' => 'Anniversary',

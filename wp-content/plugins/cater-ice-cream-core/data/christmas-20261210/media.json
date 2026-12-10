@@ -1,0 +1,21 @@
+{
+	"note": "Christmas page media (2026-12-10): real photos and clips from a holiday party served by the team, chosen for sharpness and festive content. Alt text and captions describe only what is visible: no names, venue, business, date or claims. Files in media/, checked against media/SHA256SUMS.",
+	"event": "christmas",
+	"items": {
+		"xmas-hero-friends": { "alt": "Three young guests in front of red curtains and a Christmas tree, each holding a cup of Dippin' Dots", "fields": [ "cic_hero_image_1", "_thumbnail_id" ] },
+		"xmas-hero-two-cups": { "alt": "A smiling child holding up two cups of colorful Dippin' Dots", "fields": [ "cic_hero_image_2" ] },
+		"xmas-feature-elf": { "alt": "A child dressed as an elf receiving a cup of Dippin' Dots at the freezer, beside other guests being served", "fields": [ "cic_ev_feature_image" ] },
+		"xmas-clip-line-poster": { "alt": "Guests gathered around the Dippin' Dots freezer", "fields": [ "cic_media_1_image" ] },
+		"xmas-clip-line": { "video": "1080x1920", "fields": [ "cic_media_1_video" ], "caption": "Guests line up at the Dippin' Dots freezer.", "caption_field": "cic_media_1_caption" },
+		"xmas-media-santa": { "alt": "A guest dressed as Santa next to the Dippin' Dots serving table while children choose treats", "fields": [ "cic_media_2_image" ], "caption": "Santa stops by the dessert table.", "caption_field": "cic_media_2_caption" },
+		"xmas-media-server": { "alt": "A server in a black shirt standing behind a Dippin' Dots freezer, holding a cup of ice cream", "fields": [ "cic_media_3_image" ], "caption": "Ready to serve at the Dippin' Dots freezer.", "caption_field": "cic_media_3_caption" },
+		"xmas-gallery-collage": { "alt": "Collage of guests, including a child dressed as an elf, being served Dippin' Dots", "fields": [ "cic_ev_photo_1" ] },
+		"xmas-gallery-trio": { "alt": "Three young guests enjoying Dippin' Dots on a dance floor decorated with red curtains", "fields": [ "cic_ev_photo_2" ] },
+		"xmas-gallery-cup": { "alt": "A girl smiling with a cup of Dippin' Dots and a red spoon", "fields": [ "cic_ev_photo_3" ] },
+		"xmas-gallery-hat": { "alt": "Children, one in a Santa hat, waiting at the Dippin' Dots freezer", "fields": [ "cic_ev_photo_4" ] },
+		"xmas-gallery-freezer": { "alt": "Two guests choosing Dippin' Dots from an open freezer under colorful lights", "fields": [ "cic_ev_photo_5" ] },
+		"xmas-gallery-scoop": { "alt": "A child in a pink bow reaching for a cup of Dippin' Dots at the freezer", "fields": [ "cic_ev_photo_6" ] },
+		"xmas-gallery-station": { "alt": "Children choosing treats at the Dippin' Dots station", "fields": [ "cic_ev_photo_7" ] },
+		"xmas-gallery-line": { "alt": "Children waiting in line for Dippin' Dots, one in a Christmas headband", "fields": [ "cic_ev_photo_8" ] }
+	}
+}

@@ -137,6 +137,21 @@
 					"slug": "treat-sky",
 					"name": "Treat sky surface",
 					"color": "#EBF6FD"
+				},
+				{
+					"slug": "holiday-red",
+					"name": "Holiday red",
+					"color": "#C8102E"
+				},
+				{
+					"slug": "holiday-green",
+					"name": "Holiday evergreen",
+					"color": "#1E6B45"
+				},
+				{
+					"slug": "holiday-snow",
+					"name": "Holiday snow surface",
+					"color": "#FFF4F3"
 				}
 			]
 		},

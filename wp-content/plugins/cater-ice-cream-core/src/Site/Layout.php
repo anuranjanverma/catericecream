@@ -81,7 +81,7 @@ final class Layout {
 				'show_email'   => array( 'type' => 'bool', 'default' => false, 'label' => 'Contact column: email' ),
 				'show_social'  => array( 'type' => 'bool', 'default' => true, 'label' => 'Show social links (only profiles with a saved URL appear)' ),
 				'show_legal'   => array( 'type' => 'bool', 'default' => true, 'label' => 'Show the legal row (copyright and policy links)' ),
-				'copyright'    => array( 'type' => 'text', 'default' => '© {year} CaterIceCream.com · Frosty Yummy LLC', 'label' => 'Copyright line', 'max' => 200, 'help' => '{year} is replaced with the current year.' ),
+				'copyright'    => array( 'type' => 'text', 'default' => '© {year} CaterIceCream.com · Frosty Yummy, LLC', 'label' => 'Copyright line', 'max' => 200, 'help' => '{year} is replaced with the current year.' ),
 			),
 			// Prefooter "Cities We Serve" (2026-10-22): published, indexable production cities ranked by their
 			// served ZIP codes (DatabaseRepository::served_city_ranking()); never a hand-picked list.

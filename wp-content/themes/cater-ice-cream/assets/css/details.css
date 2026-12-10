@@ -1590,3 +1590,158 @@
 		content: none;
 	}
 }
+
+/* ------------------------------------------------------------------ *
+ * Christmas (2026-12-10): cheerful red and white with the brand plum
+ * text. Colours come only from the "christmas" preset roles (heading
+ * accent / decor = holiday red, accent 2 = holiday evergreen, bands =
+ * snow surface). Motifs are static line art (no animation).
+ * ------------------------------------------------------------------ */
+.cic-event--christmas .cic-motif__leaf {
+	fill: color-mix(in srgb, var(--cic-color-accent-2) 18%, transparent);
+	stroke: var(--cic-color-accent-2);
+}
+
+.cic-event--christmas .cic-motif__berry {
+	fill: var(--cic-color-decor);
+	stroke: none;
+}
+
+/* Holly sprig beside the headline (same place as the Graduation cap). */
+.cic-split-hero__holly {
+	position: relative;
+	display: inline-block;
+	width: 1.6em;
+	margin-left: 0.2em;
+	vertical-align: -0.1em;
+}
+
+/* Line snowflakes around the photo corners. */
+.cic-split-hero__snow {
+	top: -1.5rem;
+	left: -0.75rem;
+	z-index: 3;
+	width: 5rem;
+	color: var(--cic-color-decor);
+}
+
+.cic-split-hero__snow--low {
+	top: auto;
+	right: 46%;
+	bottom: 0;
+	left: auto;
+	width: 3.5rem;
+	color: var(--cic-color-accent-2);
+	transform: scaleX(-1);
+}
+
+/* Red-and-white candy-stripe edge under the hero; ribbon on a red band with white text. */
+.cic-event--christmas .cic-split-hero {
+	border-bottom: 10px solid transparent;
+	border-image: repeating-linear-gradient(-45deg, var(--cic-color-decor) 0 14px, var(--wp--preset--color--surface-base) 14px 28px) 10;
+}
+
+.cic-event--christmas .cic-ribbon {
+	background-color: var(--cic-color-decor);
+}
+
+.cic-event--christmas .cic-ribbon__list,
+.cic-event--christmas .cic-ribbon__list li + li::before {
+	color: var(--wp--preset--color--surface-base);
+}
+
+.cic-event--christmas .cic-ribbon__inner::before,
+.cic-event--christmas .cic-ribbon__inner::after {
+	background-color: var(--wp--preset--color--surface-base);
+	opacity: 0.7;
+}
+
+.cic-event--christmas .cic-feature__icon {
+	background-color: color-mix(in srgb, var(--cic-color-decor) 12%, var(--wp--preset--color--surface-base));
+	color: var(--cic-color-decor);
+}
+
+.cic-event--christmas .cic-media {
+	background-color: var(--cic-color-surface-alt);
+}
+
+/* Photo gallery (bottom of the Christmas page): even square tiles, 2 / 3 / 4 per row. */
+.cic-photos h2 {
+	position: relative;
+}
+
+.cic-photos__holly {
+	position: relative;
+	display: inline-block;
+	width: 1.4em;
+	margin-left: 0.3em;
+	vertical-align: -0.1em;
+}
+
+.cic-photos__grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.75rem;
+	margin: 2rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.cic-photos__link {
+	display: block;
+	aspect-ratio: 1;
+	overflow: hidden;
+	border-radius: var(--cic-radius-image);
+	box-shadow: var(--wp--custom--cic--component--card-shadow);
+}
+
+.cic-photos__link img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.cic-photos__link:focus-visible {
+	outline: 3px solid var(--cic-color-focus);
+	outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.cic-photos__link img {
+		transition: transform 0.3s ease;
+	}
+
+	.cic-photos__link:hover img {
+		transform: scale(1.04);
+	}
+}
+
+@media (min-width: 600px) {
+	.cic-photos__grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1rem;
+	}
+}
+
+@media (min-width: 1024px) {
+	.cic-photos__grid {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+
+/* Christmas story: the longer text makes the row taller than a 4:3 photo of the column width, so
+   from 900 px the photo fills its column and the row height (cover crop) instead of growing wider
+   and running under the text. Other compositions keep their approved sizes. */
+@media (min-width: 900px) {
+	.cic-event--christmas .cic-feature--split .cic-feature__photo {
+		width: 100%;
+		aspect-ratio: auto;
+	}
+}
+
+@media (max-width: 899px) {
+	.cic-split-hero__snow:not(.cic-split-hero__snow--low) {
+		top: -0.5rem;
+		width: 4rem;
+	}
+}

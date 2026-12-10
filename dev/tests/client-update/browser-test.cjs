@@ -157,7 +157,7 @@ let browser;
 		check( 'C1 every phone link is tel:+14242354942', tels.length >= 6 && tels.every( ( t ) => 'tel:+14242354942' === t ), [ ...new Set( tels ) ] );
 		await go( '/about/' );
 		const about = await page.evaluate( () => document.body.innerText );
-		check( 'C2 About introduces Alex Frost; the legal company stays Frosty Yummy LLC', about.includes( 'Say hello to Alex Frost.' ) && about.includes( 'Frosty Yummy LLC' ) && ! /Yan\b/.test( about ), null );
+		check( 'C2 About introduces Alex Frost; the legal company stays Frosty Yummy, LLC', about.includes( 'Say hello to Alex Frost.' ) && about.includes( 'Frosty Yummy, LLC' ) && ! /Yan\b/.test( about ), null );
 		await go( '/contact/' );
 		const contact = await page.evaluate( () => document.body.innerText );
 		check( 'C3 Contact shows "Call Alex Frost" and 424-235-4942', contact.includes( 'Call Alex Frost' ) && contact.includes( '424-235-4942' ) && ! /Yan\b/.test( contact ), null );
