@@ -105,29 +105,32 @@ final class Fields {
 		'treats'   => 'Featured treats',
 		'stories'  => 'Occasion stories (Birthday, Graduation)',
 		'gallery'  => 'Wide photo band (Wedding, Prom)',
-		'media'    => 'Photos and videos (Christmas)',
+		'media'    => 'Photos and videos (shown when filled in)',
 		'planning' => 'Planning steps',
 		'quote'    => 'Quote and FAQ',
-		'photos'   => 'Photo gallery (Christmas)',
+		'photos'   => 'Photo gallery (shown when filled in)',
 	);
 
 	/** Approved section order per event composition (04–07). Not one reordered template. */
+	// "media" (Photos and videos) and "photos" (Photo gallery) are in every composition since
+	// 2026-12-10 (owner request): they render only when filled in, so pages without real media keep
+	// their approved composition (same rule as the treat media section).
 	public const EVENT_LAYOUT_SECTIONS = array(
-		'birthday'    => array( 'hero', 'starter', 'treats', 'stories', 'planning', 'quote' ),
-		'wedding'     => array( 'hero', 'ribbon', 'feature', 'treats', 'gallery', 'planning', 'quote' ),
+		'birthday'    => array( 'hero', 'starter', 'treats', 'stories', 'media', 'planning', 'quote', 'photos' ),
+		'wedding'     => array( 'hero', 'ribbon', 'feature', 'treats', 'gallery', 'media', 'planning', 'quote', 'photos' ),
 		// Graduation (2026-10-22): Birthday energy (starter strip, treat cards, stories) with the
 		// organised value row of Corporate; the hero is the split hero with graduation motifs.
-		'graduation'  => array( 'hero', 'values', 'starter', 'treats', 'stories', 'planning', 'quote' ),
+		'graduation'  => array( 'hero', 'values', 'starter', 'treats', 'stories', 'media', 'planning', 'quote', 'photos' ),
 		// Prom (2026-10-22): the Wedding hero card and ribbon for an evening mood, the dessert-moment
 		// story first, then treats, the wide evening photo band, planning and the quote panel.
-		'prom'        => array( 'hero', 'ribbon', 'feature', 'treats', 'gallery', 'planning', 'quote' ),
+		'prom'        => array( 'hero', 'ribbon', 'feature', 'treats', 'gallery', 'media', 'planning', 'quote', 'photos' ),
 		// Christmas (2026-12-10, owner request): seasonal red-and-white page with real event photos and
 		// videos; the split hero, the ribbon, the holiday story, treats, click-to-play clips, planning, the
 		// quote panel, then a photo gallery at the bottom.
 		'christmas'   => array( 'hero', 'ribbon', 'feature', 'treats', 'media', 'planning', 'quote', 'photos' ),
-		'anniversary' => array( 'hero', 'values', 'treats', 'feature', 'planning', 'quote' ),
-		'corporate'   => array( 'hero', 'values', 'treats', 'feature', 'planning', 'quote' ),
-		'standard'    => array( 'hero', 'treats', 'feature', 'planning', 'quote' ),
+		'anniversary' => array( 'hero', 'values', 'treats', 'feature', 'media', 'planning', 'quote', 'photos' ),
+		'corporate'   => array( 'hero', 'values', 'treats', 'feature', 'media', 'planning', 'quote', 'photos' ),
+		'standard'    => array( 'hero', 'treats', 'feature', 'media', 'planning', 'quote', 'photos' ),
 	);
 
 	/** Homepage sections in approved order (01/02 home references). */
@@ -907,7 +910,7 @@ final class Fields {
 		// Christmas (2026-12-10): authentic clips/photos (same fields and rules as the treat "Photos and
 		// videos" section) and a photo gallery at the bottom of the page.
 		$fields[] = self::tab( 'event_media', 'Photos and videos' );
-		$fields[] = self::f( 'message', 'cic_ev_media_help', 'Authentic photos and videos', array( 'message' => 'Real event photos and short videos only (Christmas composition). For a photo, choose it in "Photo or poster". For a video, upload the MP4 in "Video" and choose a WebP frame from the same footage as its poster. Videos never play on their own and load only when a visitor presses play. Captions describe only what is visible: no names, dates, places or claims.' ) );
+		$fields[] = self::f( 'message', 'cic_ev_media_help', 'Authentic photos and videos', array( 'message' => 'Real event photos and short videos only. The section appears on the page once an item is filled in. For a photo, choose it in "Photo or poster". For a video, upload the MP4 in "Video" and choose a WebP frame from the same footage as its poster. Videos never play on their own and load only when a visitor presses play. Captions describe only what is visible: no names, dates, places or claims.' ) );
 		$fields[] = self::heading( 'cic_media_heading', 'Section heading' );
 		$fields[] = self::area( 'cic_media_intro', 'Introduction (optional)', '', 2 );
 		for ( $i = 1; $i <= self::MEDIA_SLOTS; $i++ ) {
