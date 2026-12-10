@@ -229,7 +229,7 @@ $counts = array();
 foreach ( $treats as $t ) {
 	$counts[ $t ] = count( Pairings::for_product( $pages[ $t ]['id'], true ) );
 }
-cic7_check( 'D7.1 every treat has six occasion pairings (24 total; Graduation Parties and Proms added 2026-10-22)', array( 6, 6, 6, 6 ) === array_values( $counts ), $counts );
+cic7_check( 'D7.1 every treat has seven occasion pairings (28 total; Graduation Parties and Proms added 2026-10-22, Christmas 2026-12-10)', array( 7, 7, 7, 7 ) === array_values( $counts ), $counts );
 $shared = array();
 // Event pages carry the pairing copy of their two featured (large) treats.
 foreach ( array( array( 'dipn-bananas', 'wedding' ), array( 'dippin-dots', 'anniversary' ), array( 'dipn-bananas', 'corporate' ) ) as $pair ) {

@@ -72,6 +72,9 @@ final class Fields {
 	/** Photo/video slots in the treat "media" section. */
 	public const MEDIA_SLOTS = 4;
 
+	/** Photo slots in the event "photos" gallery (Christmas, 2026-12-10). */
+	public const EVENT_PHOTO_SLOTS = 12;
+
 	public const TREAT_LAYOUT_SECTIONS = array(
 		// "media" (2026-10-24, owner request): authentic photos/videos after Product detail; it renders
 		// only when filled in, so pages without media keep the approved composition.
@@ -102,8 +105,10 @@ final class Fields {
 		'treats'   => 'Featured treats',
 		'stories'  => 'Occasion stories (Birthday, Graduation)',
 		'gallery'  => 'Wide photo band (Wedding, Prom)',
+		'media'    => 'Photos and videos (Christmas)',
 		'planning' => 'Planning steps',
 		'quote'    => 'Quote and FAQ',
+		'photos'   => 'Photo gallery (Christmas)',
 	);
 
 	/** Approved section order per event composition (04–07). Not one reordered template. */
@@ -116,6 +121,10 @@ final class Fields {
 		// Prom (2026-10-22): the Wedding hero card and ribbon for an evening mood, the dessert-moment
 		// story first, then treats, the wide evening photo band, planning and the quote panel.
 		'prom'        => array( 'hero', 'ribbon', 'feature', 'treats', 'gallery', 'planning', 'quote' ),
+		// Christmas (2026-12-10, owner request): seasonal red-and-white page with real event photos and
+		// videos; the split hero, the ribbon, the holiday story, treats, click-to-play clips, planning, the
+		// quote panel, then a photo gallery at the bottom.
+		'christmas'   => array( 'hero', 'ribbon', 'feature', 'treats', 'media', 'planning', 'quote', 'photos' ),
 		'anniversary' => array( 'hero', 'values', 'treats', 'feature', 'planning', 'quote' ),
 		'corporate'   => array( 'hero', 'values', 'treats', 'feature', 'planning', 'quote' ),
 		'standard'    => array( 'hero', 'treats', 'feature', 'planning', 'quote' ),
@@ -191,6 +200,7 @@ final class Fields {
 		'wedding'     => 'Wedding composition',
 		'graduation'  => 'Graduation party composition',
 		'prom'        => 'Prom composition',
+		'christmas'   => 'Christmas composition (seasonal)',
 		'anniversary' => 'Anniversary composition',
 		'corporate'   => 'Corporate composition',
 		'standard'    => 'Standard event composition',
@@ -867,7 +877,7 @@ final class Fields {
 			self::text( 'cic_hero_link_label', 'Treats link label' ),
 			self::text( 'cic_event_short_label', 'Short label', 'Used on the quote form tiles and inquiry summaries (e.g. "Birthday"). Empty uses the title.' ),
 			self::icon( 'cic_event_icon', 'Occasion icon (quote form tile and treat-page badge; none = the default for this event)' ),
-			self::f( 'message', 'cic_event_order_help', 'Where this event appears in lists', array( 'message' => 'Menus, event cards, quote options and treat recommendations list events by the "Order" number in the Page Attributes box (lowest first). Current order: Birthday 10, Wedding 20, Graduation Party 30, Prom 40, Corporate Event 50, Anniversary 60.' ) ),
+			self::f( 'message', 'cic_event_order_help', 'Where this event appears in lists', array( 'message' => 'Menus, event cards, quote options and treat recommendations list events by the "Order" number in the Page Attributes box (lowest first). Current order: Birthday 10, Wedding 20, Graduation Party 30, Prom 40, Corporate Event 50, Anniversary 60, Christmas Party 70 (seasonal).' ) ),
 		);
 		for ( $i = 1; $i <= 3; $i++ ) {
 			$fields[] = self::image( "cic_hero_image_{$i}", "Hero photo {$i}", 1 === $i ? 'Birthday: left of the collage. Wedding: full-width background. Anniversary/Corporate: main photo.' : ( 2 === $i ? 'Birthday: centre (largest). Anniversary/Corporate: framed inset.' : 'Birthday: right.' ) );
@@ -894,6 +904,25 @@ final class Fields {
 		$fields[] = self::tab( 'event_gallery', 'Wide photo band' );
 		$fields[] = self::image( 'cic_ev_gallery_image', 'Wide photo (Wedding)' );
 		$fields[] = self::text( 'cic_ev_gallery_caption', 'Caption line under the photo' );
+		// Christmas (2026-12-10): authentic clips/photos (same fields and rules as the treat "Photos and
+		// videos" section) and a photo gallery at the bottom of the page.
+		$fields[] = self::tab( 'event_media', 'Photos and videos' );
+		$fields[] = self::f( 'message', 'cic_ev_media_help', 'Authentic photos and videos', array( 'message' => 'Real event photos and short videos only (Christmas composition). For a photo, choose it in "Photo or poster". For a video, upload the MP4 in "Video" and choose a WebP frame from the same footage as its poster. Videos never play on their own and load only when a visitor presses play. Captions describe only what is visible: no names, dates, places or claims.' ) );
+		$fields[] = self::heading( 'cic_media_heading', 'Section heading' );
+		$fields[] = self::area( 'cic_media_intro', 'Introduction (optional)', '', 2 );
+		for ( $i = 1; $i <= self::MEDIA_SLOTS; $i++ ) {
+			$fields[] = self::image( "cic_media_{$i}_image", "Item {$i}: photo or poster", 1 === $i ? 'The first item is shown largest.' : '' );
+			$fields[] = self::f( 'file', "cic_media_{$i}_video", "Item {$i}: video (optional)", array( 'return_format' => 'id', 'library' => 'all', 'mime_types' => 'mp4,webm', 'instructions' => 'MP4 (H.264) or WebM. Leave empty for a photo.' ) );
+			$fields[] = self::area( "cic_media_{$i}_caption", "Item {$i}: caption", 'What is visible, in one sentence.', 2 );
+		}
+		$fields[] = self::tab( 'event_photos', 'Photo gallery' );
+		$fields[] = self::heading( 'cic_ev_photos_heading', 'Gallery heading' );
+		$fields[] = self::area( 'cic_ev_photos_intro', 'Introduction (optional)', '', 2 );
+		for ( $i = 1; $i <= self::EVENT_PHOTO_SLOTS; $i++ ) {
+			$fields[] = self::image( "cic_ev_photo_{$i}", "Photo {$i}", 1 === $i ? 'Real event photos only. The alt text of each photo (Media Library) describes what is visible.' : '' );
+		}
+		$fields[] = self::tab( 'event_season', 'Season' );
+		$fields[] = self::text( 'cic_event_season', 'Seasonal menu dates (optional)', 'MM-DD:MM-DD, e.g. 10-01:12-31. Outside these dates (Los Angeles time) the event is left out of menus and event cards; its page stays live and it stays selectable in the quote form. Empty = all year.' );
 		$fields[] = self::tab( 'event_starter', 'Quote starter strip' );
 		$fields[] = self::text( 'cic_starter_label_location', 'Location label' );
 		$fields[] = self::text( 'cic_starter_label_date', 'Date label' );

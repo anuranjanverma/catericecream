@@ -32,7 +32,7 @@ if ( count( array_unique( array_map( static fn( $i ) => $i['video'] ? 'video' : 
 		$cic_row_h = 0.0 === $cic_row_h ? $cic_h : min( $cic_row_h, $cic_h );
 	}
 }
-echo cic_theme_section_open( 'cic-treat', $args['section'], 'cic-section cic-media' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in helper.
+echo cic_theme_section_open( $args['prefix'] ?? 'cic-treat', $args['section'], 'cic-section cic-media' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in helper.
 ?>
 	<div class="cic-container">
 		<?php if ( '' !== $cic_m['heading'] ) : ?>

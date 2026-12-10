@@ -186,13 +186,17 @@ final class ViewModel {
 	}
 
 	/**
-	 * Published events as cards.
+	 * Published events as cards. Seasonal events (e.g. Christmas) appear only in season, and never on
+	 * the approved homepage grid ($seasonal = false keeps its six cards).
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	public static function event_cards(): array {
+	public static function event_cards( bool $seasonal = true ): array {
 		$events = array();
-		foreach ( Catalog::selectable_events() as $item ) {
+		foreach ( Catalog::listed_events() as $item ) {
+			if ( ! $seasonal && Catalog::is_seasonal( (int) $item['id'] ) ) {
+				continue;
+			}
 			$events[] = array(
 				'id'      => $item['id'],
 				'key'     => $item['key'],
@@ -201,7 +205,8 @@ final class ViewModel {
 				'image'   => (int) get_post_thumbnail_id( $item['id'] ),
 				'excerpt' => wp_strip_all_tags( get_the_excerpt( $item['id'] ) ),
 				/* translators: %s: event name in lowercase, e.g. "birthdays". */
-				'link'    => sprintf( __( 'Explore %s', 'cater-ice-cream-core' ), function_exists( 'mb_strtolower' ) ? mb_strtolower( $item['title'] ) : strtolower( $item['title'] ) ),
+				// Lowercased for the sentence, except proper nouns (Christmas).
+				'link'    => sprintf( __( 'Explore %s', 'cater-ice-cream-core' ), str_replace( 'christmas', 'Christmas', function_exists( 'mb_strtolower' ) ? mb_strtolower( $item['title'] ) : strtolower( $item['title'] ) ) ),
 			);
 		}
 		return $events;
@@ -1187,7 +1192,7 @@ final class ViewModel {
 		}
 
 		$treats        = self::treat_cards();
-		$events        = self::event_cards();
+		$events        = self::event_cards( false );
 		$event_options = self::event_options();
 
 		$vm = array(
@@ -1345,6 +1350,16 @@ final class ViewModel {
 				'inset'   => self::img( $id, 'cic_ev_feature_image_2' ),
 				'points'  => self::filled( $points, 'title' ),
 			),
+			'media'     => array(
+				'heading' => self::rich( self::m( $id, 'cic_media_heading' ) ),
+				'intro'   => self::m( $id, 'cic_media_intro' ),
+				'items'   => self::media( $id ),
+			),
+			'photos'    => array(
+				'heading' => self::rich( self::m( $id, 'cic_ev_photos_heading' ) ),
+				'intro'   => self::m( $id, 'cic_ev_photos_intro' ),
+				'items'   => array_values( array_filter( array_map( static fn( $i ) => self::img( $id, "cic_ev_photo_{$i}" ), range( 1, Fields::EVENT_PHOTO_SLOTS ) ) ) ),
+			),
 			'gallery'   => array(
 				'image'   => self::img( $id, 'cic_ev_gallery_image' ),
 				'caption' => self::m( $id, 'cic_ev_gallery_caption' ),
@@ -1422,6 +1437,8 @@ final class ViewModel {
 				'treats'   => (bool) $vm['treats']['items'],
 				'stories'  => (bool) $vm['stories']['items'],
 				'gallery'  => (bool) $vm['gallery']['image'],
+				'media'    => (bool) $vm['media']['items'],
+				'photos'   => (bool) $vm['photos']['items'],
 				'planning' => (bool) $vm['planning']['steps'],
 				'quote'    => true,
 			),

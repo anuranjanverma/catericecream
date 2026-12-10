@@ -6,6 +6,7 @@
  * - Anniversary (06) / Corporate (07): wide photo bleeding to the left edge, heading, text and a
  *   three-item checklist with icon circles; a heart or people line motif.
  * - Prom: the Wedding arrangement, with stars instead of the botanical line art.
+ * - Christmas: the Anniversary/Corporate arrangement with line snowflakes.
  *
  * @package CaterIceCream
  */
@@ -53,7 +54,7 @@ echo cic_theme_section_open( 'cic-event', $args['section'], 'cic-section cic-fea
 				</ul>
 			<?php endif; ?>
 			<?php if ( ! $cic_wed ) : ?>
-				<?php echo cic_theme_motif( 'anniversary' === $cic_vm['layout'] ? 'hearts' : 'people-line', 'cic-feature__motif' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static decorative SVG. ?>
+				<?php echo cic_theme_motif( 'anniversary' === $cic_vm['layout'] ? 'hearts' : ( 'christmas' === $cic_vm['layout'] ? 'snowflakes' : 'people-line' ), 'cic-feature__motif' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static decorative SVG. ?>
 			<?php endif; ?>
 		</div>
 	</div>
