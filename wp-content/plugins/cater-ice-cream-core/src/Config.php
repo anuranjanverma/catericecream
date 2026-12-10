@@ -24,9 +24,9 @@ final class Config {
 	public static function defaults(): array {
 		return array(
 			'business_name'      => 'CaterIceCream.com',
-			'legal_entity'       => 'Frosty Yummy LLC',
+			'legal_entity'       => 'Frosty Yummy, LLC',
 			// Public contact name: the client's public business name "Alex Frost" (2026-10-22). The
-			// legal company stays Frosty Yummy LLC; WordPress accounts and records are unchanged.
+			// legal company stays Frosty Yummy, LLC; WordPress accounts and records are unchanged.
 			'business_contact'   => 'Alex Frost',
 			'business_phone'     => '424-235-4942',
 			// Public email: the company mailbox (owner, 2026-12-01).

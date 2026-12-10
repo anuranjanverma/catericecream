@@ -30,7 +30,7 @@ if ( ! $cic_id || 'page' !== get_post_type( $cic_id ) ) {
 
 $cic_c     = \CIC\Site\Contact::get();
 $cic_name  = (string) ( $cic_c['business_name'] ?? '' ) ?: 'CaterIceCream.com';
-$cic_legal = (string) ( $cic_c['legal_entity'] ?? '' ) ?: 'Frosty Yummy LLC';
+$cic_legal = (string) ( $cic_c['legal_entity'] ?? '' ) ?: 'Frosty Yummy, LLC';
 $cic_phone = (string) ( $cic_c['phone'] ?? '' ) ?: '[PHONE]';
 $cic_email = (string) ( $cic_c['email'] ?? '' ) ?: '[EMAIL]';
 $cic_place = (string) ( $cic_c['location'] ?? '' ) ?: '[LOCATION]';
