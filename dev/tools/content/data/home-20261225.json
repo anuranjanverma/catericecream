@@ -1,0 +1,48 @@
+{
+ "new": {
+  "page": {
+   "cic_treats_eyebrow": "Big-name favorites. Your kind of celebration.",
+   "cic_treats_heading": "Ice Cream Catering Menu: Dippin' Dots, DipN' Bananas & More",
+   "cic_treats_intro": "Serve one favorite or mix several. Our menu includes Dippin' Dots beaded ice cream, DipN' Bananas frozen dipped bananas, classic ice cream and frozen yogurt. Not sure what suits your guests? Tell us about your event and we'll talk through the options with you.",
+   "cic_events_eyebrow": "Whatever you're celebrating, make it sweeter.",
+   "cic_events_heading": "Ice Cream Catering for Parties, Weddings and Corporate Events",
+   "cic_events_intro": "A frozen treat works for a backyard birthday, a wedding reception or an afternoon at the office. Our team serves your guests, so you can spend the time with them. Explore options for birthdays, weddings, graduations, proms, corporate events, anniversaries and Christmas parties.",
+   "cic_process_eyebrow": "You bring the occasion. We bring the smiles.",
+   "cic_process_heading": "How Our Ice Cream Catering Works",
+   "cic_faq_5_q": "Do you offer ice cream catering near me?",
+   "cic_faq_5_a": "We serve selected ZIP codes in Los Angeles, Ventura and Santa Barbara counties. Enter your event ZIP code to confirm coverage.",
+   "cic_faq_6_q": "What treats can I order?",
+   "cic_faq_6_a": "You can choose Dippin' Dots, DipN' Bananas, classic ice cream, frozen yogurt and other frozen treats.",
+   "cic_faq_7_q": "Which events do you cater?",
+   "cic_faq_7_a": "We cater birthdays, weddings, graduation parties, proms, corporate events, anniversaries, Christmas parties and other occasions.",
+   "cic_faq_8_q": "Do you provide staff to serve guests?",
+   "cic_faq_8_a": "Yes. Our team serves your guests at the event.",
+   "cic_faq_9_q": "What information do I need for a quote?",
+   "cic_faq_9_a": "Share your event date, location, guest count and the treats you're interested in."
+  },
+  "events": {
+   "birthday": "Make birthdays sweeter with delicious ice cream catering for celebrations of every age.",
+   "wedding": "Add a memorable touch to your big day with wedding ice cream catering.",
+   "graduation": "Celebrate big achievements with delicious frozen treats for graduates and guests.",
+   "prom": "Make prom night sweeter with fun frozen treats and memorable dessert experiences.",
+   "corporate": "Bring colleagues together with refreshing ice cream catering for corporate events.",
+   "anniversary": "Celebrate your special milestones with delicious ice cream and frozen treats."
+  }
+ },
+ "old": {
+  "page": {
+   "cic_treats_heading": "Big-name favorites. <em>Your kind of celebration.</em>",
+   "cic_treats_intro": "Choose a brand you love, or explore something new.",
+   "cic_events_heading": "Whatever you're celebrating, <em>make it sweeter.</em>",
+   "cic_process_heading": "You bring the occasion. <em>We bring the smiles.</em>"
+  },
+  "events": {
+   "birthday": "Sweet treats for their special day, from little celebrations to big milestones.",
+   "wedding": "A memorable treat for your big day.",
+   "graduation": "Ice cream for the grad, the family and everyone who cheered them on.",
+   "prom": "A dessert stop that fits the big night.",
+   "corporate": "A refreshing way to bring people together.",
+   "anniversary": "Celebrate your story with favorite frozen treats."
+  }
+ }
+}

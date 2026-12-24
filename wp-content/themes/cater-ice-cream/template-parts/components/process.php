@@ -11,6 +11,9 @@ defined( 'ABSPATH' ) || exit;
 $cic_p = $args['process'];
 ?>
 <div class="cic-process">
+	<?php if ( ! empty( $cic_p['eyebrow'] ) ) : ?>
+		<p class="cic-eyebrow cic-eyebrow--accent cic-center"><?php echo esc_html( $cic_p['eyebrow'] ); ?></p>
+	<?php endif; ?>
 	<?php if ( '' !== $cic_p['heading'] ) : ?>
 		<h2 class="cic-center cic-process__title"><?php echo $cic_p['heading']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kses-filtered. ?></h2>
 	<?php endif; ?>

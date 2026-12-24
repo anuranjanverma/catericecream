@@ -13,6 +13,9 @@ $cic_small = array_slice( $cic_t['items'], 2 );
 echo cic_theme_section_open( 'cic-home', $args['section'], 'cic-section cic-home-treats' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in helper.
 ?>
 	<div class="cic-container cic-container--home">
+		<?php if ( '' !== $cic_t['eyebrow'] ) : ?>
+			<p class="cic-eyebrow cic-eyebrow--accent cic-center"><?php echo esc_html( $cic_t['eyebrow'] ); ?></p>
+		<?php endif; ?>
 		<?php if ( '' !== $cic_t['heading'] ) : ?>
 			<h2 class="cic-center"><?php echo $cic_t['heading']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kses-filtered. ?></h2>
 		<?php endif; ?>
