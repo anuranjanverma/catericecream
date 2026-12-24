@@ -1,0 +1,41 @@
+{
+ "new": {
+  "page": {
+   "cic_shop_intro": "Explore the brands you love and the frozen treats you'd like to share. We'll help you choose the treats for your occasion.",
+   "cic_shop_help_text": "The best frozen dessert depends on your guests, your setting and your guest count. Tell us about your occasion, your guests and the treats you have in mind. We'll help you explore the options.",
+   "cic_shop_faq_heading": "FAQs",
+   "cic_shop_faq_1_q": "What frozen treats can I order for my event?",
+   "cic_shop_faq_1_a": "CaterIceCream.com offers four frozen treats for events: Dippin' Dots, DipN' Bananas, classic ice cream and frozen yogurt. You can choose one or combine several. Current flavors, toppings and serving formats are confirmed with your quote, based on your event and guest count.",
+   "cic_shop_faq_2_q": "Do you cater frozen desserts for events in Southern California?",
+   "cic_shop_faq_2_a": "Yes. We serve events across Southern California, including Los Angeles, Santa Barbara, Long Beach, Pasadena, Burbank, Ventura, Oxnard and Torrance. Enter your event location in the quote form and we'll confirm availability for your area and date.",
+   "cic_shop_faq_3_q": "What types of events do you cater?",
+   "cic_shop_faq_3_a": "We cater birthdays, weddings, graduation parties, proms, corporate events, anniversaries and Christmas parties, along with other occasions. If your event isn't listed, choose \"Other occasion\" in the quote form and tell us what you're planning.",
+   "cic_shop_faq_4_q": "What are Dippin' Dots?",
+   "cic_shop_faq_4_a": "Dippin' Dots are ice cream made in tiny, flash-frozen beads. The beaded form gives them a distinctive texture that sets them apart from scooped ice cream. We can discuss available flavors and serving formats for your event.",
+   "cic_shop_faq_5_q": "What are DipN' Bananas?",
+   "cic_shop_faq_5_a": "DipN' Bananas are frozen bananas with a chocolate coating. They combine banana and chocolate in one handheld frozen dessert. Ask our team about available coatings and toppings for your event.",
+   "cic_shop_faq_6_q": "Can I serve more than one frozen treat at my event?",
+   "cic_shop_faq_6_a": "Yes. Many hosts pair two or more treats, such as classic ice cream with frozen yogurt, to give guests more choice. Tell us your guest count and favorite flavors, and we'll help you plan a combination that fits.",
+   "cic_shop_faq_7_q": "How do I choose the right frozen treat for my guests?",
+   "cic_shop_faq_7_a": "Start with your guest list and setting. Classic ice cream and frozen yogurt suit most groups, while Dippin' Dots and DipN' Bananas add a more distinctive touch. Share your occasion and guest count in the quote form and we'll help you decide."
+  },
+  "treats": {
+   "dippin-dots": "Dippin' Dots is ice cream in tiny, flash-frozen beads, which gives them a texture guests recognize right away. They work well when you want a frozen treat that gets people talking, from kids' birthdays to corporate events. Ask us about current flavors, guest counts and serving formats, and we'll confirm what's available for your date.",
+   "dipn-bananas": "DipN' Bananas are chocolate-coated frozen bananas, a frozen dessert that feels a little different from a scoop of ice cream. They are a good fit for weddings, graduation parties and any event where you want a treat that looks as good as it tastes. Ask our team about available coatings, toppings and serving arrangements for your celebration.",
+   "classic-ice-cream": "Classic ice cream is a smooth frozen dessert with a rich, creamy texture. It suits nearly every occasion, from backyard parties to formal receptions. Tell us which flavors your guests love, and we'll go over current selections, portion options and how the ice cream will be presented at your event.",
+   "frozen-yogurt": "Frozen yogurt offers a smooth frozen texture with the light tang people associate with yogurt, so it's a good option to pair with richer desserts. It works especially well for daytime events and for guests who prefer something less heavy. Ask us about current varieties, ingredients and serving options, and share any dietary needs so we can review product ingredients with you."
+  }
+ },
+ "old": {
+  "treats": {
+   "dippin-dots": "Dippin' Dots is ice cream in tiny, flash-frozen beads: a distinctive texture that gives this familiar frozen treat its character. Ask us about the flavors and serving arrangements available for your event.",
+   "dipn-bananas": "A banana-centered frozen treat with a chocolate coating and a distinctive combination of flavors and textures. Ask our team about available finishes, toppings and serving arrangements for your event.",
+   "classic-ice-cream": "Classic ice cream is a smooth frozen dessert with a rich, creamy texture. Tell us the flavors your guests enjoy, and we'll discuss the current selection, portions and serving presentation for your event.",
+   "frozen-yogurt": "Frozen yogurt has its own character: a smooth frozen texture with the tang associated with yogurt. Ask our team which varieties, ingredients and serving options are available for your event."
+  },
+  "page": {
+   "cic_shop_intro": "Explore the brands you love and the frozen favorites you'd like to share. We'll help you choose the treats for your occasion.",
+   "cic_shop_help_text": "Tell us about your occasion, your guests and the treats you have in mind. We'll help you explore the options."
+  }
+ }
+}

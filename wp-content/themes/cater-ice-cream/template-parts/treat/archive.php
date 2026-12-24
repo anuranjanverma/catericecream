@@ -109,6 +109,15 @@ $cic_h       = $cic_vm['hero'];
 		</section>
 	<?php endif; ?>
 
+	<?php if ( '' !== $cic_vm['faq']['heading'] && $cic_vm['faq']['items'] ) : ?>
+		<section class="cic-section cic-pg-section--tight cic-cat-faq" aria-labelledby="cic-cat-faq-title">
+			<div class="cic-container cic-container--wide">
+				<h2 id="cic-cat-faq-title"><?php echo $cic_vm['faq']['heading']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kses-filtered. ?></h2>
+				<?php get_template_part( 'template-parts/event/faq-list', null, array( 'items' => $cic_vm['faq']['items'] ) ); ?>
+			</div>
+		</section>
+	<?php endif; ?>
+
 	<section class="cic-section cic-pg-start">
 		<div class="cic-container cic-container--wide">
 			<?php if ( '' !== $cic_vm['start']['heading'] ) : ?>

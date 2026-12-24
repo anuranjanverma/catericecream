@@ -59,7 +59,7 @@ final class Fields {
 		'clock'      => 'Clock',
 	);
 
-	public const FAQ_SLOTS = 6;
+	public const FAQ_SLOTS = 9;
 
 	/** Treat compositions (09–12). DipN' Bananas shares the Dippin' Dots composition. */
 	public const TREAT_LAYOUTS = array(
@@ -373,6 +373,12 @@ final class Fields {
 			$fields[] = self::text( "{$p}help_{$i}_text", "Item {$i}: text" );
 		}
 		$fields[] = self::text( $p . 'help_cta', 'Button label' );
+		$fields[] = self::tab( 'shop_faq', 'FAQs' );
+		$fields[] = self::heading( $p . 'faq_heading', 'Heading' );
+		for ( $i = 1; $i <= 7; $i++ ) {
+			$fields[] = self::text( "{$p}faq_{$i}_q", "FAQ {$i}: question" );
+			$fields[] = self::area( "{$p}faq_{$i}_a", "FAQ {$i}: answer", '', 3 );
+		}
 		$fields[] = self::tab( 'shop_start', 'Quote starter' );
 		$fields[] = self::heading( $p . 'start_heading', 'Heading' );
 		$fields[] = self::text( $p . 'start_subheading', 'Subheading' );
@@ -712,15 +718,19 @@ final class Fields {
 			$fields[] = self::text( "cic_value_{$i}_label", "Value {$i}: label" );
 		}
 		$fields[] = self::tab( 'home_treats', 'Treats' );
+		$fields[] = self::text( 'cic_treats_eyebrow', 'Eyebrow (small line above the heading)' );
 		$fields[] = self::heading( 'cic_treats_heading', 'Section heading' );
 		$fields[] = self::text( 'cic_treats_intro', 'Introduction' );
 		$fields[] = self::f( 'message', 'cic_home_treats_help', 'Which treats appear', array( 'message' => 'Published, active treats appear in their menu order: the first two as large brand cards (with their catalogue card tagline), the rest as small cards.' ) );
 		$fields[] = self::text( 'cic_treats_more_label', 'More treats card label' );
 		$fields[] = self::image( 'cic_treats_more_image', 'More treats card photo' );
 		$fields[] = self::tab( 'home_events', 'Events' );
+		$fields[] = self::text( 'cic_events_eyebrow', 'Eyebrow (small line above the heading)' );
 		$fields[] = self::heading( 'cic_events_heading', 'Section heading' );
+		$fields[] = self::text( 'cic_events_intro', 'Introduction' );
 		$fields[] = self::f( 'message', 'cic_home_events_help', 'Which events appear', array( 'message' => 'Published events appear in their menu order with their featured image and excerpt.' ) );
 		$fields[] = self::tab( 'home_process', 'How it works' );
+		$fields[] = self::text( 'cic_process_eyebrow', 'Eyebrow (small line above the heading)' );
 		$fields[] = self::heading( 'cic_process_heading', 'Section heading' );
 		for ( $i = 1; $i <= 3; $i++ ) {
 			$fields[] = self::text( "cic_step_{$i}_title", "Step {$i}: title" );

@@ -724,8 +724,16 @@ final class ViewModel {
 		for ( $i = 1; $i <= 3; $i++ ) {
 			$help[] = array( 'icon' => self::m( $page_id, "{$p}help_{$i}_icon" ), 'title' => self::m( $page_id, "{$p}help_{$i}_title" ), 'text' => self::m( $page_id, "{$p}help_{$i}_text" ) );
 		}
+		$faq_items = array();
+		for ( $i = 1; $i <= 7; $i++ ) {
+			$faq_items[] = array( 'q' => self::m( $page_id, "{$p}faq_{$i}_q" ), 'a' => self::m( $page_id, "{$p}faq_{$i}_a" ) );
+		}
 		return array(
 			'title'  => get_the_title( $page_id ),
+			'faq'    => array(
+				'heading' => self::rich( self::m( $page_id, $p . 'faq_heading' ) ),
+				'items'   => self::filled( $faq_items, 'q' ),
+			),
 			'hero'   => array(
 				'eyebrow'  => self::m( $page_id, $p . 'eyebrow' ),
 				'headline' => self::lines( self::m( $page_id, $p . 'headline' ) ?: get_the_title( $page_id ) ),
@@ -1216,6 +1224,7 @@ final class ViewModel {
 			),
 			'values'   => self::filled( $values, 'label' ),
 			'treats'   => array(
+				'eyebrow'    => self::m( $id, 'cic_treats_eyebrow' ),
 				'heading'    => self::rich( self::m( $id, 'cic_treats_heading' ) ),
 				'intro'      => self::m( $id, 'cic_treats_intro' ),
 				'items'      => $treats,
@@ -1224,10 +1233,13 @@ final class ViewModel {
 				'more_url'   => function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/treats/' ),
 			),
 			'events'   => array(
+				'eyebrow' => self::m( $id, 'cic_events_eyebrow' ),
 				'heading' => self::rich( self::m( $id, 'cic_events_heading' ) ),
+				'intro'   => self::m( $id, 'cic_events_intro' ),
 				'items'   => $events,
 			),
 			'process'  => array(
+				'eyebrow' => self::m( $id, 'cic_process_eyebrow' ),
 				'heading' => self::rich( self::m( $id, 'cic_process_heading' ) ),
 				'steps'   => self::filled( $steps, 'title' ),
 				'cta'     => self::m( $id, 'cic_process_cta' ) ?: $contact['quote_label'],

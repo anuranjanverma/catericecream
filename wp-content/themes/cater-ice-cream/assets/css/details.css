@@ -1336,6 +1336,10 @@
 	overflow: hidden;
 }
 
+.cic-occ-row__media .cic-photo {
+	object-position: 50% 22%;
+}
+
 .cic-occ-row__body {
 	padding: calc(var(--cic-space) * 2.5);
 }
@@ -1369,6 +1373,8 @@
 	.cic-occ-row__media .cic-photo {
 		position: absolute;
 		inset: 0;
+		/* The strip shows about half of each photo's height: anchor the crop high, where faces are. */
+		object-position: 50% 22%;
 	}
 
 	.cic-occ-row--flip {
