@@ -18,6 +18,7 @@ final class Service {
 		( new Fields() )->register();
 		( new EventsOverview() )->register();
 		( new ChristmasPage() )->register();
+		( new ContentUpdatePage() )->register();
 		( new Admin\PairingsBox() )->register();
 		add_action( 'init', array( $this, 'register_patterns' ) );
 

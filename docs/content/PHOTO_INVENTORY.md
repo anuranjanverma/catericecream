@@ -173,7 +173,7 @@ From `ASSET_MANIFEST.json`; the subject column is the photo's current descriptio
 
 ## Images audit replacements (2026-12-25)
 
-SEO "Images Audit" fixes. Twelve new photos of people, generated with Canva's image generator (AI recreations, like the rest of the library: never present them as real events) and imported by asset key with `dev/tools/content/images-20261225.php` (files in the core plugin `data/images-20261225/`; admin-changed slots are kept). Replace with real event photos as they arrive.
+SEO "Images Audit" fixes. Twelve new photos of people, generated with Canva's image generator (AI recreations, like the rest of the library: never present them as real events) and imported by asset key with `CIC\Content\ContentUpdate` (wp-admin → Events → Content update, or `dev/tools/content/update-20261225.php`; files in the core plugin `data/images-20261225/`; admin-changed slots are kept). Replace with real event photos as they arrive.
 
 | Page / slot | Replaces | New asset key |
 |---|---|---|
