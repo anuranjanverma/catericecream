@@ -170,3 +170,24 @@ From `ASSET_MANIFEST.json`; the subject column is the photo's current descriptio
 | /get-a-quote/ | step-2.treat-yogurt | treat-frozen-yogurt | 4:3 | 640×480 | 250 | Two unbranded plain white paper cups of strawberry pink and ivory frozen yogurt soft serve, garnished with fresh raspberries, blueberries, strawberry slices… |
 
 125 existing placements + 10 new-page placements.
+
+## Images audit replacements (2026-12-25)
+
+SEO "Images Audit" fixes. Twelve new photos of people, generated with Canva's image generator (AI recreations, like the rest of the library: never present them as real events) and imported by asset key with `dev/tools/content/images-20261225.php` (files in the core plugin `data/images-20261225/`; admin-changed slots are kept). Replace with real event photos as they arrive.
+
+| Page / slot | Replaces | New asset key |
+|---|---|---|
+| Home, Wedding card (event featured image) | wedding-couple (duplicated the hero) | wedding-card-reception |
+| Home, Corporate Event card (event featured image) | corporate-friends (duplicated the hero) | corporate-card-rooftop |
+| Dippin' Dots, Graduation Party card (pairing) | treat-dots-cup | dots-graduate-friends |
+| Dippin' Dots, Prom card (pairing) | dots-theme-retro | dots-prom-friends |
+| Dippin' Dots, theme 2 "Retro & nostalgic" | dots-theme-retro (also used by the Prom card) | dots-retro-friends |
+| Frozen Yogurt, theme 2 "Clean & contemporary" | yogurt-theme-modern (near-duplicate of theme 1) | yogurt-modern-friends |
+| Birthday, "Little birthdays" | birthday-child (repeated on the page) | birthday-first-cake |
+| Birthday, "Milestone birthdays" | birthday-milestone-friends | birthday-milestone-family |
+| Graduation Party, hero inset | service-garden (child and caterer: not graduation) | graduation-cart-cheer |
+| Anniversary, feature photo | anniversary-garden-party (repeated the hero) | anniversary-patio-toast |
+| Classic Ice Cream, hero left strip | classic-family (landscape, face cropped) | classic-family-portrait |
+| Classic Ice Cream, hero right strip | classic-couple (landscape, face cropped) | classic-couple-portrait |
+
+Also: faces in the Classic Ice Cream occasion rows were clipped by the wide crop; `details.css` now anchors those photos high (`object-position: 50% 22%`). The Dippin' Dots video frames (different sizes) are not changed: see the report.
