@@ -109,6 +109,21 @@ final class Service {
 		if ( '' !== $contact['email'] && empty( $data['email'] ) ) {
 			$data['email'] = $contact['email'];
 		}
+		// Service area (SEO maps audit 2026-12-25): the counties named in the homepage coverage
+		// section, the same wording visitors read. No address, geo or ZIP claims (coverage detail
+		// stays with the Service Areas pages and approved data).
+		if ( $front && empty( $data['areaServed'] ) ) {
+			$areas = array();
+			for ( $i = 1; $i <= 3; $i++ ) {
+				$name = trim( (string) get_post_meta( $front, "cic_cov_county_{$i}_name", true ) );
+				if ( '' !== $name ) {
+					$areas[] = array( '@type' => 'AdministrativeArea', 'name' => $name );
+				}
+			}
+			if ( $areas ) {
+				$data['areaServed'] = $areas;
+			}
+		}
 		if ( ! empty( $provider['telephone'] ) && empty( $data['contactPoint'] ) ) {
 			$point = array(
 				'@type'             => 'ContactPoint',
