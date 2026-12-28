@@ -61,7 +61,7 @@ $expected = array(
 	'anniversary'       => 'hero,values,treats,feature,planning,quote',
 	'corporate'         => 'hero,values,treats,feature,planning,quote',
 	// "media" (authentic photos and videos, 2026-10-24) renders after detail when filled in.
-	'dippin-dots'       => 'hero,feelings,occasions,themes,detail,media,quote',
+	'dippin-dots'       => 'hero,feelings,occasions,themes,detail,flavors,media,process,why,faq,quote',
 	'dipn-bananas'      => 'hero,feelings,occasions,themes,detail,media,faq,quote',
 	'classic-ice-cream' => 'hero,feelings,occasions,themes,detail,quote',
 	'frozen-yogurt'     => 'hero,feelings,themes,occasions,detail,quote',

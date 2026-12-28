@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 
 $cic_p = $args['process'];
 ?>
-<div class="cic-process">
+<div class="cic-process<?php echo count( $cic_p['steps'] ) > 3 ? ' cic-process--four' : ''; ?>">
 	<?php if ( ! empty( $cic_p['eyebrow'] ) ) : ?>
 		<p class="cic-eyebrow cic-eyebrow--accent cic-center"><?php echo esc_html( $cic_p['eyebrow'] ); ?></p>
 	<?php endif; ?>

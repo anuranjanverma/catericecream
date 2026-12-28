@@ -19,6 +19,6 @@ echo cic_theme_section_open( 'cic-treat', $args['section'], 'cic-section cic-ban
 				<span class="cic-faq-split__mascot"><?php echo cic_theme_mascot( 96 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in helper. ?></span>
 			<?php endif; ?>
 		</div>
-		<?php get_template_part( 'template-parts/event/faq-list', null, array( 'items' => $cic_q['items'] ) ); ?>
+		<?php get_template_part( 'template-parts/event/faq-list', null, array( 'items' => $cic_q['items'], 'heading' => 'h3' ) ); ?>
 	</div>
 </section>
