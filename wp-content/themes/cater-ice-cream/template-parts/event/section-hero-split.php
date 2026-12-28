@@ -4,7 +4,7 @@
  * edge and a framed inset on the right. Anniversary adds a hand-drawn double-heart line and a
  * sparkle; Corporate keeps a clean professional look with soft raspberry strokes; Graduation adds a
  * graduation-cap line motif, small stars and a little confetti; Christmas a holly sprig and line
- * snowflakes.
+ * snowflakes; New Year a sparkle, stars and confetti in champagne gold.
  *
  * @package CaterIceCream
  */
@@ -18,7 +18,8 @@ $cic_shop   = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink
 $cic_hearts = 'anniversary' === $cic_vm['layout'];
 $cic_grad   = 'graduation' === $cic_vm['layout'];
 $cic_xmas   = 'christmas' === $cic_vm['layout'];
-$cic_motif  = $cic_hearts ? cic_theme_motif( 'hearts', 'cic-split-hero__hearts' ) : ( $cic_grad ? cic_theme_motif( 'grad-cap', 'cic-split-hero__cap' ) : ( $cic_xmas ? cic_theme_motif( 'holly', 'cic-split-hero__holly' ) : '' ) );
+$cic_ny     = 'new-year' === $cic_vm['layout'];
+$cic_motif  = $cic_hearts ? cic_theme_motif( 'hearts', 'cic-split-hero__hearts' ) : ( $cic_grad ? cic_theme_motif( 'grad-cap', 'cic-split-hero__cap' ) : ( $cic_xmas ? cic_theme_motif( 'holly', 'cic-split-hero__holly' ) : ( $cic_ny ? cic_theme_motif( 'sparkle', 'cic-split-hero__spark' ) : '' ) ) );
 echo cic_theme_section_open( 'cic-event', $args['section'], 'cic-split-hero' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in helper.
 ?>
 	<div class="cic-container cic-container--wide cic-split-hero__grid">
@@ -48,7 +49,7 @@ echo cic_theme_section_open( 'cic-event', $args['section'], 'cic-split-hero' ); 
 			<?php
 			if ( $cic_xmas ) {
 				echo cic_theme_motif( 'snowflakes', 'cic-split-hero__snow' ) . cic_theme_motif( 'snowflakes', 'cic-split-hero__snow cic-split-hero__snow--low' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static decorative SVG.
-			} elseif ( $cic_grad ) {
+			} elseif ( $cic_grad || $cic_ny ) {
 				echo cic_theme_motif( 'stars', 'cic-split-hero__stars' ) . cic_theme_confetti( 'cic-confetti--grad' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static decorative SVG.
 			} else {
 				echo $cic_hearts ? cic_theme_motif( 'sparkle', 'cic-split-hero__sparkle' ) : cic_theme_motif( 'strokes', 'cic-split-hero__strokes' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static decorative SVG.

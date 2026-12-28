@@ -36,6 +36,16 @@ Git: `7f2cbc3` Phase 00–01 baseline; `ccc05e9` Phase 02; `d055da2` Phase 03; `
 
 ---
 
+## New Year Party added, Christmas hidden (owner request, 2026-12-28)
+
+- New seasonal event **New Year Party** (`new-year`, `/events/new-year-party-ice-cream-catering/`, Order 80, listed 1 Oct to 15 Jan): own composition and preset from existing tokens, four treat pairings, FAQs, SEO title/description, Events menu link, quote choice. Photos are existing temporary library images.
+- New event checkbox **Hide from the website** (Visibility and season tab, `cic_event_hidden`), on for Christmas: out of menus, event cards, treat pages, quote starters and quote tiles. Its page stays published, in the event sitemap and llms.txt; its own quote link still preselects Christmas. The three "Christmas parties" text mentions (Our Treats FAQ, homepage events intro and FAQ 7) now say "New Year's parties".
+- Treat pages also leave out seasonal events that are out of season.
+- Staging/live: deploy the code, then wp-admin Events → Content update (part `new-year`, plus the three text changes). Non-destructive and safe to repeat.
+- DB backup before the change: `C:\laragon\backup\catericecream\new-year-202612282133\`.
+
+---
+
 ## Dippin' Dots content sheet (owner request, 2026-12-28)
 
 - Source: owner's "Dippin Dots Content Optimization" document. Built and applied locally; not committed, not deployed.

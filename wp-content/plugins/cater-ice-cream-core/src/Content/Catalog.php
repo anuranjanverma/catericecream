@@ -187,6 +187,7 @@ final class Catalog {
 		'corporate'   => 'briefcase',
 		'anniversary' => 'heart',
 		'christmas'   => 'gift',
+		'new-year'    => 'party',
 	);
 
 	/** Occasion icon for an event (quote tiles, treat occasion badges). */
@@ -225,13 +226,28 @@ final class Catalog {
 	}
 
 	/**
-	 * Events to list in menus and card grids: selectable_events() without seasonal events that are
-	 * out of season. Quote options, validation and llms.txt keep using selectable_events().
+	 * "Hide from the website" (cic_event_hidden, owner 2026-12-28, Christmas): the event leaves
+	 * menus, cards, treat pages and quote choices all year. Its page stays published, indexable and in
+	 * the sitemap, and its own quote buttons keep working.
+	 */
+	public static function is_hidden( int $event_id ): bool {
+		return '1' === (string) get_post_meta( $event_id, 'cic_event_hidden', true );
+	}
+
+	/** Whether an event may be shown in public lists now (not hidden, and in season). */
+	public static function is_listed( int $event_id ): bool {
+		return ! self::is_hidden( $event_id ) && self::in_season( $event_id );
+	}
+
+	/**
+	 * Events to list in menus and card grids: selectable_events() without hidden events and seasonal
+	 * events that are out of season. Validation and llms.txt keep using selectable_events(); quote
+	 * options leave out only hidden events.
 	 *
 	 * @return array<int, array{id: int, key: string, title: string, label: string}>
 	 */
 	public static function listed_events(): array {
-		return array_values( array_filter( self::selectable_events(), static fn( $e ) => self::in_season( (int) $e['id'] ) ) );
+		return array_values( array_filter( self::selectable_events(), static fn( $e ) => self::is_listed( (int) $e['id'] ) ) );
 	}
 
 	/** Whether an event has seasonal menu dates at all (in or out of season). */

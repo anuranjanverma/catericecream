@@ -618,12 +618,17 @@ legend.cic-field__label {
 	cursor: pointer;
 }
 
-.cic-tile:last-child:nth-child(odd) {
+.cic-tile:last-child:nth-child(odd of .cic-tile:not(.cic-tile--unlisted)) {
 	grid-column: 1 / -1;
 }
 
+/* Hidden events (Events → "Hide from the website") show only when already chosen by their own page. */
+.cic-tile--unlisted:not(:has(input:checked)) {
+	display: none;
+}
+
 @media (min-width: 640px) {
-	.cic-tile:last-child:nth-child(odd) {
+	.cic-tile:last-child:nth-child(odd of .cic-tile:not(.cic-tile--unlisted)) {
 		grid-column: auto;
 	}
 }

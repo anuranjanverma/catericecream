@@ -118,8 +118,8 @@ add_filter(
 			if ( ! $id ) {
 				continue;
 			}
-			if ( ! isset( $rank[ $id ] ) || ! \CIC\Content\Catalog::in_season( $id ) ) {
-				unset( $items[ $index ] ); // Unpublished event, or a seasonal event out of season (Christmas).
+			if ( ! isset( $rank[ $id ] ) || ! \CIC\Content\Catalog::is_listed( $id ) ) {
+				unset( $items[ $index ] ); // Unpublished event, a hidden event, or a seasonal event out of season.
 				continue;
 			}
 			$events[ (int) $item->menu_item_parent ][ $index ] = $rank[ $id ];

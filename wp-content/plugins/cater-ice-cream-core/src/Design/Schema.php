@@ -267,6 +267,18 @@ final class Schema {
 					'decor'          => 'holiday_red',
 				),
 			),
+			// New Year (2026-12-28): champagne ivory and gold with the brand plum, from existing tokens.
+			// Gold stays decorative only.
+			'new-year'    => array(
+				'label' => 'New Year',
+				'kind'  => 'event',
+				'roles' => array(
+					'surface_alt' => 'wedding_ivory',
+					'accent'      => 'lavender',
+					'accent_2'    => 'wedding_gold',
+					'decor'       => 'wedding_gold',
+				),
+			),
 			'anniversary' => array(
 				'label' => 'Anniversary',
 				'kind'  => 'event',

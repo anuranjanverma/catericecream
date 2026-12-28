@@ -5,6 +5,9 @@
  *
  * Part "dots" (2026-12-28): the owner's Dippin' Dots content sheet (data/content-20261228/dots.json).
  *
+ * Part "new-year" (2026-12-28): the New Year Party event, its menu link, and Christmas hidden from
+ * the website (page, indexing and sitemap unchanged).
+ *
  * One implementation for both entry points: the wp-admin page (ContentUpdatePage) and the CLI
  * wrapper dev/tools/content/update-20261225.php. Compare-and-set: a field or slot is changed only
  * while it still holds the previous default (or is empty); anything edited in wp-admin is reported
@@ -23,7 +26,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class ContentUpdate {
 
-	public const PARTS = array( 'treats', 'home', 'images', 'dots' );
+	public const PARTS = array( 'treats', 'home', 'images', 'dots', 'new-year' );
 
 	/** @var array<int, array<string, string>> */
 	private static array $rows = array();
@@ -93,6 +96,9 @@ final class ContentUpdate {
 		if ( in_array( 'dots', $parts, true ) ) {
 			self::dots( $dry );
 		}
+		if ( in_array( 'new-year', $parts, true ) ) {
+			self::new_year( $dry );
+		}
 		if ( ! $dry && self::wrote() ) {
 			BlogBatch::purge_page_cache();
 		}
@@ -125,7 +131,7 @@ final class ContentUpdate {
 		foreach ( $d['new']['page'] as $field => $value ) {
 			$olds = array( '' );
 			if ( isset( $d['old']['page'][ $field ] ) ) {
-				$olds[] = $d['old']['page'][ $field ];
+				$olds = array_merge( $olds, (array) $d['old']['page'][ $field ] );
 			}
 			self::meta( $shop, 'Our Treats', $field, $olds, $value, $dry, true );
 		}
@@ -173,6 +179,37 @@ final class ContentUpdate {
 		}
 	}
 
+	/** New Year Party event (regular non-destructive seeder), its menu link, and Christmas hidden. */
+	private static function new_year( bool $dry ): void {
+		$id = self::by_key( EventType::POST_TYPE, 'new-year' );
+		if ( $id ) {
+			self::note( 'done', 'New Year Party event', get_post_status( $id ) );
+		} elseif ( $dry ) {
+			self::note( 'would add', 'New Year Party event', 'page, treat pairings and quote choice' );
+		} else {
+			$report = ( new Seeder() )->run( false );
+			$id     = self::by_key( EventType::POST_TYPE, 'new-year' );
+			self::note( $id ? 'added' : 'error', 'New Year Party event', $id ? '#' . $id : implode( ' ', (array) $report['messages'] ) );
+			if ( ! $id ) {
+				return;
+			}
+		}
+		$menu = ChristmasBatch::menu( $id, $dry, 'new-year-party-ice-cream-catering', 'New Year Party' );
+		self::note( 'in place' === $menu['result'] ? 'done' : $menu['result'], 'New Year Party menu link', $menu['note'] ?? '' );
+
+		$xmas = self::by_key( EventType::POST_TYPE, 'christmas' );
+		if ( ! $xmas ) {
+			self::note( 'skipped', 'Christmas hidden from the website', 'no Christmas event on this site' );
+			return;
+		}
+		$now = (string) get_post_meta( $xmas, 'cic_event_hidden', true );
+		if ( '' === $now && ! $dry ) {
+			update_post_meta( $xmas, 'cic_event_hidden', '1' );
+			update_post_meta( $xmas, '_cic_event_hidden', 'field_cic_event_hidden' );
+		}
+		self::note( '1' === $now ? 'done' : ( '' !== $now ? 'kept' : ( $dry ? 'would set' : 'set' ) ), 'Christmas hidden from the website', '0' === $now ? '"Hide from the website" is switched off on the event; switch it on there to hide it' : 'page, indexing and sitemap unchanged' );
+	}
+
 	private static function home( bool $dry ): void {
 		$d     = self::json( 'home.json' );
 		$front = (int) get_option( 'page_on_front' );
@@ -183,7 +220,7 @@ final class ContentUpdate {
 		foreach ( $d['new']['page'] as $field => $value ) {
 			$olds = array( '' );
 			if ( isset( $d['old']['page'][ $field ] ) ) {
-				$olds[] = $d['old']['page'][ $field ];
+				$olds = array_merge( $olds, (array) $d['old']['page'][ $field ] );
 			}
 			self::meta( $front, 'Home', $field, $olds, $value, $dry );
 		}

@@ -25,7 +25,11 @@ const OUT = path.join( ROOT, 'dev/tests/output/client-update' );
 const WP = 'C:\\laragon\\bin\\wp-cli\\wp.cmd';
 const BROWSER = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 const ORDER = [ 'birthday', 'wedding', 'graduation', 'prom', 'corporate', 'anniversary' ];
-const SLUGS = [ 'birthday-party-ice-cream-catering', 'wedding-ice-cream-catering', 'graduation-party-ice-cream-catering', 'prom-ice-cream-catering', 'corporate-event-ice-cream-catering', 'anniversary-ice-cream-catering' ];
+// New Year Party (2026-12-28) is listed 1 Oct to 15 Jan; the homepage grid never shows seasonal events. Christmas is hidden.
+const MMDD = new Intl.DateTimeFormat( 'en-CA', { timeZone: 'America/Los_Angeles', month: '2-digit', day: '2-digit' } ).format( new Date() );
+const NEW_YEAR = MMDD >= '10-01' || MMDD <= '01-15';
+const LISTED = NEW_YEAR ? ORDER.concat( [ 'new-year' ] ) : ORDER;
+const SLUGS = [ 'birthday-party-ice-cream-catering', 'wedding-ice-cream-catering', 'graduation-party-ice-cream-catering', 'prom-ice-cream-catering', 'corporate-event-ice-cream-catering', 'anniversary-ice-cream-catering' ].concat( NEW_YEAR ? [ 'new-year-party-ice-cream-catering' ] : [] );
 fs.mkdirSync( OUT, { recursive: true } );
 
 const results = [];
@@ -86,30 +90,30 @@ let browser;
 			search: Array.from( document.querySelectorAll( '#cic-home-search-event option' ) ).map( ( o ) => o.value ).filter( Boolean ),
 			footer: Array.from( document.querySelectorAll( '.cic-footer a[href*="/events/"]' ) ).map( ( a ) => a.getAttribute( 'href' ) ),
 		} ) );
-		check( 'O1 header Events dropdown lists the six events in the required order', same( home.submenu, SLUGS ), home.submenu );
+		check( 'O1 header Events dropdown lists the listed events in the required order', same( home.submenu, SLUGS ), home.submenu );
 		check( 'O2 homepage event cards: six, in order, two rows of three at 1440 px', same( home.cards, ORDER ) && 3 === home.columns, home );
-		check( 'O3 hero search options: six events in order, then "Other"', same( home.search, ORDER.concat( [ 'other' ] ) ), home.search );
+		check( 'O3 hero search options: listed events in order, then "Other"', same( home.search, ORDER.concat( [ 'new-year', 'other' ] ) ), home.search );
 		check( 'O4 footer: the Events link opens the overview (no per-event list to reorder)', home.footer.length >= 1 && home.footer.every( ( h ) => /\/events\/$/.test( h ) ), home.footer );
 		await go( '/events/' );
 		const overview = await page.$$eval( '.cic-ov-card', ( cs ) => cs.map( ( c ) => c.dataset.cicEvent ) );
-		check( 'O5 events overview: six cards in order', same( overview, ORDER ), overview );
+		check( 'O5 events overview: listed cards in order', same( overview, LISTED ), overview );
 		await go( '/get-a-quote/' );
-		const tiles = await page.$$eval( 'input[name="event"]', ( is ) => is.map( ( i ) => i.value ) );
-		check( 'O6 quote form event tiles: six events in order, "Other" last', same( tiles, ORDER.concat( [ 'other' ] ) ), tiles );
+		const tiles = await page.$$eval( 'input[name="event"]', ( is ) => is.filter( ( i ) => 'none' !== getComputedStyle( i.closest( '.cic-tile' ) ).display ).map( ( i ) => i.value ) );
+		check( 'O6 quote form event tiles: listed events in order, "Other" last', same( tiles, ORDER.concat( [ 'new-year', 'other' ] ) ), tiles );
 		const ids = JSON.parse( last( wp( 'eval', 'echo wp_json_encode( array_column( CIC\\Content\\Catalog::selectable_events(), "id", "key" ) );' ) ) );
 		for ( const treat of [ 'dippin-dots', 'frozen-yogurt', 'classic-ice-cream' ] ) {
 			await go( '/treats/' + treat + '-catering/' );
 			const occ = await page.$$eval( '[data-cic-pairing-event]', ( ls ) => ls.map( ( l ) => +l.dataset.cicPairingEvent ) );
-			check( 'O7 ' + treat + ' occasion recommendations follow the central order', same( occ, ORDER.map( ( k ) => ids[ k ] ) ), occ );
+			check( 'O7 ' + treat + ' occasion recommendations follow the central order', same( occ, LISTED.map( ( k ) => ids[ k ] ) ), occ );
 		}
 		await go( '/service-areas/' );
 		const hub = await page.$$eval( '.cic-occasion', ( cs ) => cs.map( ( c ) => c.dataset.cicEvent ) );
-		check( 'O8 Service Areas occasions: six in order', same( hub, ORDER ), hub );
+		check( 'O8 Service Areas occasions: listed in order', same( hub, LISTED ), hub );
 		const city = await page.evaluate( () => ( document.querySelector( 'a[href*="/service-areas/california/"][href$="/"]:not([href$="/california/"])' ) || {} ).href || '' );
 		if ( city ) {
 			await page.goto( city, { waitUntil: 'networkidle2' } );
 			const cityOcc = await page.$$eval( '.cic-occasion', ( cs ) => cs.map( ( c ) => c.dataset.cicEvent ) );
-			check( 'O9 city page occasions: six in order (' + city.replace( BASE, '' ) + ')', same( cityOcc, ORDER ), cityOcc );
+			check( 'O9 city page occasions: listed in order (' + city.replace( BASE, '' ) + ')', same( cityOcc, LISTED ), cityOcc );
 		}
 
 		/* ================= 2. New pages at three widths ================= */
@@ -205,7 +209,7 @@ let browser;
 		await sleep( 1500 );
 		const saved = JSON.parse( state( 'enquiry', who ) );
 		check( 'Q2 confirmation reads "Thanks! We received your quote request."', heading.includes( 'Thanks! We received your quote request.' ), heading.slice( 0, 200 ) );
-		check( 'Q3 saved once in Flamingo as a Graduation quote (event key graduation, label Graduation)', 1 === saved.count && 'graduation' === saved.context.event && 'Graduation' === saved.context.event_label && qDate === saved.context.date, saved.context );
+		check( 'Q3 saved once in Flamingo as a Graduation quote (event key graduation, label Graduation Party)', 1 === saved.count && 'graduation' === saved.context.event && 'Graduation Party' === saved.context.event_label && qDate === saved.context.date, saved.context );
 		const op = await mails( operator );
 		const cu = await mails( who );
 		check( 'Q4 local mail capture: one operator notification (configured recipient) and one acknowledgement', 1 === op.length && 1 === cu.length, { op: op.length, cu: cu.length } );
