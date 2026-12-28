@@ -191,3 +191,12 @@ SEO "Images Audit" fixes. Twelve new photos of people, generated with Canva's im
 | Classic Ice Cream, hero right strip | classic-couple (landscape, face cropped) | classic-couple-portrait |
 
 Also: faces in the Classic Ice Cream occasion rows were clipped by the wide crop; `details.css` now anchors those photos high (`object-position: 50% 22%`). The Dippin' Dots video frames (different sizes) are not changed: see the report.
+
+## New Year Party (2026-12-28): temporary library images, real New Year photos needed
+
+| Placement | Image |
+|---|---|
+| Hero and event card | anniversary-patio-toast (also the Anniversary feature photo) |
+| Hero inset | dots-theme-elegant |
+| Feature photo | banana-theme-evening (also the Prom hero) |
+| Treat pairing cards | dots-theme-elegant, banana-theme-evening, classic-theme-elegant, yogurt-theme-modern |

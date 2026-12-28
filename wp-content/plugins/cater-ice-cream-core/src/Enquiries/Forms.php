@@ -321,7 +321,9 @@ final class Forms {
 				$items  = '';
 				foreach ( array_merge( $events, array( array( 'key' => 'other', 'title' => __( 'Something else', 'cater-ice-cream-core' ) ) ) ) as $e ) {
 					$other  = 'other' === $e['key'];
-					$items .= '<label class="cic-tile' . ( $other ? ' cic-tile--other' : '' ) . '"><input type="radio" class="cic-tile__input" name="event" value="' . esc_attr( $e['key'] ) . '"' . checked( (string) $value, $e['key'], false ) . '><span class="cic-tile__box">' . self::icon( $other ? 'dots' : Catalog::event_icon( (int) $e['id'] ) ) . '<span class="cic-tile__label">' . esc_html( $e['label'] ?? $e['title'] ) . '</span><span class="cic-tile__check" aria-hidden="true"></span></span></label>';
+					// A hidden event (Christmas) appears only when it is the chosen one, so its page's quote link works.
+					$quiet  = ! $other && Catalog::is_hidden( (int) $e['id'] );
+					$items .= '<label class="cic-tile' . ( $other ? ' cic-tile--other' : '' ) . ( $quiet ? ' cic-tile--unlisted' : '' ) . '"><input type="radio" class="cic-tile__input" name="event" value="' . esc_attr( $e['key'] ) . '"' . checked( (string) $value, $e['key'], false ) . '><span class="cic-tile__box">' . self::icon( $other ? 'dots' : Catalog::event_icon( (int) $e['id'] ) ) . '<span class="cic-tile__label">' . esc_html( $e['label'] ?? $e['title'] ) . '</span><span class="cic-tile__check" aria-hidden="true"></span></span></label>';
 				}
 				return '<fieldset class="cic-field cic-field--tiles" id="' . esc_attr( $id ) . '"><legend class="cic-field__label">' . esc_html( $spec['label'] ) . ' <span class="cic-req" aria-hidden="true">*</span></legend>' . $wrap( '<span class="wpcf7-form-control cic-tiles' . ( $error ? ' wpcf7-not-valid' : '' ) . '" role="radiogroup"' . $aria . '>' . $items . '</span>' ) . '</fieldset>';
 

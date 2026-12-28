@@ -100,7 +100,7 @@ try {
 	$brands = array_map( static fn( $k ) => wp_get_object_terms( Catalog::find_by_key( 'product', $k ), 'product_brand', array( 'fields' => 'names' ) ), array( 'dippin-dots', 'classic-ice-cream', 'frozen-yogurt' ) );
 	cic3_check( 'B3 WooCommerce Brands reused: Dippin\' Dots branded; generic treats carry no brand', array( "Dippin' Dots" ) === $brands[0] && array() === $brands[1] && array() === $brands[2] && 'generic' === get_post_meta( Catalog::find_by_key( 'product', 'classic-ice-cream' ), 'cic_brand_type', true ) );
 	$events = wp_list_pluck( Catalog::selectable_events(), 'key' );
-	cic3_check( 'B4 seven published events in the central order (client update 2026-10-22; seasonal Christmas Party 2026-12-10, Order 70) and Christmas is last', array( 'birthday', 'wedding', 'graduation', 'prom', 'corporate', 'anniversary', 'christmas' ) === $events, $events );
+	cic3_check( 'B4 eight published events in the central order (client update 2026-10-22; seasonal Christmas Party 2026-12-10, Order 70; New Year Party 2026-12-28, Order 80)', array( 'birthday', 'wedding', 'graduation', 'prom', 'corporate', 'anniversary', 'christmas', 'new-year' ) === $events, $events );
 	$pt = get_post_type_object( EventType::POST_TYPE );
 	cic3_check( 'B5 cic_event: public, REST, archive /events/, revisions, title/editor/thumbnail', $pt->public && $pt->show_in_rest && 'events' === $pt->has_archive && post_type_supports( EventType::POST_TYPE, 'revisions' ) && post_type_supports( EventType::POST_TYPE, 'thumbnail' ) && post_type_supports( EventType::POST_TYPE, 'editor' ) );
 
@@ -136,7 +136,7 @@ try {
 		$e = array_values( array_filter( Pairings::for_event( (int) $row['event_id'] ), static fn( $x ) => $x['product_id'] === (int) $row['product_id'] ) )[0];
 		$same = $same && $p === $e;
 	}
-	cic3_check( 'D1 twenty-eight seeded pairings (four treats × seven occasions, Christmas added 2026-12-10); product-side and event-side reads return identical rows', 28 === count( $all ) && $same );
+	cic3_check( 'D1 thirty-two seeded pairings (four treats × eight occasions, New Year added 2026-12-28); product-side and event-side reads return identical rows', 32 === count( $all ) && $same );
 	$tvm = ViewModel::treat( $dd );
 	$evm = ViewModel::event( $birthday );
 	$tb  = array_values( array_filter( $tvm['occasions']['items'], static fn( $i ) => $i['event_id'] === $birthday ) )[0];

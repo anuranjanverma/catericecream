@@ -9,7 +9,7 @@
    "cic_shop_faq_2_q": "Do you cater frozen desserts for events in Southern California?",
    "cic_shop_faq_2_a": "Yes. We serve events across Southern California, including Los Angeles, Santa Barbara, Long Beach, Pasadena, Burbank, Ventura, Oxnard and Torrance. Enter your event location in the quote form and we'll confirm availability for your area and date.",
    "cic_shop_faq_3_q": "What types of events do you cater?",
-   "cic_shop_faq_3_a": "We cater birthdays, weddings, graduation parties, proms, corporate events, anniversaries and Christmas parties, along with other occasions. If your event isn't listed, choose \"Other occasion\" in the quote form and tell us what you're planning.",
+   "cic_shop_faq_3_a": "We cater birthdays, weddings, graduation parties, proms, corporate events, anniversaries and New Year's parties, along with other occasions. If your event isn't listed, choose \"Other occasion\" in the quote form and tell us what you're planning.",
    "cic_shop_faq_4_q": "What are Dippin' Dots?",
    "cic_shop_faq_4_a": "Dippin' Dots are ice cream made in tiny, flash-frozen beads. The beaded form gives them a distinctive texture that sets them apart from scooped ice cream. We can discuss available flavors and serving formats for your event.",
    "cic_shop_faq_5_q": "What are DipN' Bananas?",
@@ -35,7 +35,10 @@
   },
   "page": {
    "cic_shop_intro": "Explore the brands you love and the frozen favorites you'd like to share. We'll help you choose the treats for your occasion.",
-   "cic_shop_help_text": "Tell us about your occasion, your guests and the treats you have in mind. We'll help you explore the options."
+   "cic_shop_help_text": "Tell us about your occasion, your guests and the treats you have in mind. We'll help you explore the options.",
+   "cic_shop_faq_3_a": [
+    "We cater birthdays, weddings, graduation parties, proms, corporate events, anniversaries and Christmas parties, along with other occasions. If your event isn't listed, choose \"Other occasion\" in the quote form and tell us what you're planning."
+   ]
   }
  }
 }

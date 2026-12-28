@@ -217,8 +217,8 @@ final class ViewModel {
 				'image'   => (int) get_post_thumbnail_id( $item['id'] ),
 				'excerpt' => wp_strip_all_tags( get_the_excerpt( $item['id'] ) ),
 				/* translators: %s: event name in lowercase, e.g. "birthdays". */
-				// Lowercased for the sentence, except proper nouns (Christmas).
-				'link'    => sprintf( __( 'Explore %s', 'cater-ice-cream-core' ), str_replace( 'christmas', 'Christmas', function_exists( 'mb_strtolower' ) ? mb_strtolower( $item['title'] ) : strtolower( $item['title'] ) ) ),
+				// Lowercased for the sentence, except proper nouns (Christmas, New Year).
+				'link'    => sprintf( __( 'Explore %s', 'cater-ice-cream-core' ), str_replace( array( 'christmas', 'new year' ), array( 'Christmas', 'New Year' ), function_exists( 'mb_strtolower' ) ? mb_strtolower( $item['title'] ) : strtolower( $item['title'] ) ) ),
 			);
 		}
 		return $events;
@@ -228,6 +228,9 @@ final class ViewModel {
 	public static function event_options(): array {
 		$options = array();
 		foreach ( Catalog::selectable_events() as $item ) {
+			if ( Catalog::is_hidden( (int) $item['id'] ) ) {
+				continue;
+			}
 			$options[ $item['key'] ] = $item['title'];
 		}
 		$options['other'] = __( 'Other occasion', 'cater-ice-cream-core' );
@@ -1097,6 +1100,9 @@ final class ViewModel {
 		usort( $pairs, static fn( $a, $b ) => ( $rank[ (int) $a['event_id'] ] ?? PHP_INT_MAX ) <=> ( $rank[ (int) $b['event_id'] ] ?? PHP_INT_MAX ) );
 		$occasions = array();
 		foreach ( $pairs as $row ) {
+			if ( ! Catalog::is_listed( (int) $row['event_id'] ) ) {
+				continue; // Hidden, or a seasonal event out of season.
+			}
 			$occasions[] = array(
 				'event_id'    => $row['event_id'],
 				'event_key'   => Catalog::key( (int) $row['event_id'] ),

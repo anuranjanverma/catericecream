@@ -6,7 +6,7 @@
    "cic_treats_intro": "Serve one favorite or mix several. Our menu includes Dippin' Dots beaded ice cream, DipN' Bananas frozen dipped bananas, classic ice cream and frozen yogurt. Not sure what suits your guests? Tell us about your event and we'll talk through the options with you.",
    "cic_events_eyebrow": "Whatever you're celebrating, make it sweeter.",
    "cic_events_heading": "Ice Cream Catering for Parties, Weddings and Corporate Events",
-   "cic_events_intro": "A frozen treat works for a backyard birthday, a wedding reception or an afternoon at the office. Our team serves your guests, so you can spend the time with them. Explore options for birthdays, weddings, graduations, proms, corporate events, anniversaries and Christmas parties.",
+   "cic_events_intro": "A frozen treat works for a backyard birthday, a wedding reception or an afternoon at the office. Our team serves your guests, so you can spend the time with them. Explore options for birthdays, weddings, graduations, proms, corporate events, anniversaries and New Year's parties.",
    "cic_process_eyebrow": "You bring the occasion. We bring the smiles.",
    "cic_process_heading": "How Our Ice Cream Catering Works",
    "cic_faq_5_q": "Do you offer ice cream catering near me?",
@@ -14,7 +14,7 @@
    "cic_faq_6_q": "What treats can I order?",
    "cic_faq_6_a": "You can choose Dippin' Dots, DipN' Bananas, classic ice cream, frozen yogurt and other frozen treats.",
    "cic_faq_7_q": "Which events do you cater?",
-   "cic_faq_7_a": "We cater birthdays, weddings, graduation parties, proms, corporate events, anniversaries, Christmas parties and other occasions.",
+   "cic_faq_7_a": "We cater birthdays, weddings, graduation parties, proms, corporate events, anniversaries, New Year's parties and other occasions.",
    "cic_faq_8_q": "Do you provide staff to serve guests?",
    "cic_faq_8_a": "Yes. Our team serves your guests at the event.",
    "cic_faq_9_q": "What information do I need for a quote?",
@@ -34,7 +34,13 @@
    "cic_treats_heading": "Big-name favorites. <em>Your kind of celebration.</em>",
    "cic_treats_intro": "Choose a brand you love, or explore something new.",
    "cic_events_heading": "Whatever you're celebrating, <em>make it sweeter.</em>",
-   "cic_process_heading": "You bring the occasion. <em>We bring the smiles.</em>"
+   "cic_process_heading": "You bring the occasion. <em>We bring the smiles.</em>",
+   "cic_events_intro": [
+    "A frozen treat works for a backyard birthday, a wedding reception or an afternoon at the office. Our team serves your guests, so you can spend the time with them. Explore options for birthdays, weddings, graduations, proms, corporate events, anniversaries and Christmas parties."
+   ],
+   "cic_faq_7_a": [
+    "We cater birthdays, weddings, graduation parties, proms, corporate events, anniversaries, Christmas parties and other occasions."
+   ]
   },
   "events": {
    "birthday": "Sweet treats for their special day, from little celebrations to big milestones.",
