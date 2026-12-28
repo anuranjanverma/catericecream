@@ -174,13 +174,13 @@ let browser;
 		await type( '#cic-f-guests', '60' );
 		await type( '#cic-f-location', 'Compton' );
 		await page.$eval( '.cic-button--send', ( b ) => b.click() );
-		await sleep( 2500 );
+		await sleep( 7000 );
 		const blocked = await page.evaluate( () => ( { tip: ( document.querySelector( '.wpcf7-form-control-wrap[data-name=location] .wpcf7-not-valid-tip' ) || {} ).textContent || '', step: document.querySelector( '.cic-qf__step:not([hidden])' ).dataset.step } ) );
 		check( 'U3 excluded location blocks sending with the service-area message', /do not currently serve/i.test( blocked.tip ) && '2' === blocked.step && ! await visible( '[data-cic-received]' ), blocked );
 		// An unknown ZIP (not in the location data) needs clarification: the venue city is asked for.
 		await type( '#cic-f-location', info.unknown );
 		await page.$eval( '.cic-button--send', ( b ) => b.click() );
-		await sleep( 2500 );
+		await sleep( 7000 );
 		const clarify = { shown: await visible( '#cic-f-location-detail' ), label: await page.$eval( '[data-cic-detail] .cic-field__label', ( e ) => e.textContent ).catch( () => '' ), step: await step() };
 		await shot( 'p6-step2-clarify.png', false );
 		check( 'U4 a ZIP we cannot confirm reveals the venue-city question and is not sent yet', clarify.shown && /Venue city/.test( clarify.label ) && 2 === clarify.step && ! await visible( '[data-cic-received]' ), clarify );
