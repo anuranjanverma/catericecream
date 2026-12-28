@@ -197,12 +197,12 @@ let browser;
 		const dots = await media( '/treats/dippin-dots-catering/', 1440 );
 		const di = dots.info;
 		check( 'M1 Dippin\u2019 Dots: the wedding setup photo is the large Product detail photo (replacing the AI macro)', /^dots-wedding-setup/.test( di.detail ), di.detail );
-		check( 'M2 Dippin\u2019 Dots: "Photos and videos" sits after Product detail, before the quote starter (approved sections kept)', JSON.stringify( di.order ) === JSON.stringify( [ 'cic-treat__hero', 'cic-treat__feelings', 'cic-treat__occasions', 'cic-treat__themes', 'cic-treat__detail', 'cic-treat__media', 'cic-treat__quote' ] ), di.order );
+		check( 'M2 Dippin\u2019 Dots: "Photos and videos" sits after Product detail, before the quote starter (approved sections kept)', JSON.stringify( di.order ) === JSON.stringify( [ 'cic-treat__hero', 'cic-treat__feelings', 'cic-treat__occasions', 'cic-treat__themes', 'cic-treat__detail', 'cic-treat__flavors', 'cic-treat__media', 'cic-treat__process', 'cic-treat__why', 'cic-treat__faq', 'cic-treat__quote' ] ), di.order );
 		check( 'M3 Dippin\u2019 Dots media: serving video first (largest), birthday video second, posters from the footage, no banana assets', 2 === di.items.length && /^dots-serving-video/.test( di.items[ 0 ].src ) && /^dots-birthday-video/.test( di.items[ 1 ].src ) && /^dots-serving-poster/.test( di.items[ 0 ].poster ) && /^dots-birthday-poster/.test( di.items[ 1 ].poster ) && di.items[ 0 ].frame[ 0 ] > di.items[ 1 ].frame[ 0 ] && ! /bananas-/.test( di.html ), di.items );
 		check( 'M4 videos: controls, playsinline, preload="none", no autoplay/muted/loop; width/height reserved; named by their caption', di.items.every( ( i ) => i.attrs && i.attrs.controls && i.attrs.playsinline && 'none' === i.attrs.preload && ! i.attrs.autoplay && ! i.attrs.muted && ! i.attrs.loop && i.attrs.w && i.attrs.h && i.attrs.name === i.caption ), di.items.map( ( i ) => i.attrs ) );
 		check( 'M5 portrait orientation respected (576×1024 frames, 9:16)', di.items.every( ( i ) => 576 === i.attrs.w && 1024 === i.attrs.h && Math.abs( ratio( i ) - 0.5625 ) < 0.01 ), di.items.map( ( i ) => i.frame ) );
 		check( 'M6 no video bytes are requested while loading and scrolling the page', 0 === dots.mp4.length, dots.mp4 );
-		check( 'M7 factual captions: what is visible only (no names, dates, places or "our")', di.items.every( ( i ) => '' !== i.caption && ! /\b(our|we|Nikki|Christine|Nathan|20\d\d|California|Los Angeles)\b/i.test( i.caption ) ), di.items.map( ( i ) => i.caption ) );
+		check( 'M7 factual captions: no names, dates or places ("Our staff" is the owner\u2019s wording, 2026-12-28)', di.items.every( ( i ) => '' !== i.caption && ! /\b(our(?! staff serve)|we|Nikki|Christine|Nathan|20\d\d|California|Los Angeles)\b/i.test( i.caption ) ), di.items.map( ( i ) => i.caption ) );
 
 		// Playback: a click starts it; the real (rotated) size is portrait; one video at a time.
 		const p = dots.p;

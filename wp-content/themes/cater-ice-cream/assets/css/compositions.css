@@ -1139,3 +1139,151 @@
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
 }
+
+/* ------------------------------------------------------------------ *
+ * Process strip (homepage, treat "how it works")
+ * ------------------------------------------------------------------ */
+/* Mobile: a subtle line connects the step numbers (reference 02). */
+@media (max-width: 899.98px) {
+	.cic-process__step {
+		position: relative;
+	}
+
+	.cic-process__step:not(:last-child)::after {
+		position: absolute;
+		top: 3.25rem;
+		bottom: -1.25rem;
+		left: 1.625rem;
+		width: 1px;
+		background: color-mix(in srgb, var(--wp--preset--color--strawberry) 70%, var(--wp--preset--color--surface-base));
+		content: "";
+	}
+}
+
+.cic-process__row {
+	display: grid;
+	gap: 1.5rem;
+	align-items: center;
+	margin-top: 1.5rem;
+}
+
+.cic-process__steps {
+	display: grid;
+	gap: 1.25rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.cic-process__step {
+	display: flex;
+	gap: 1rem;
+	align-items: center;
+}
+
+.cic-process__num {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 3.25rem;
+	height: 3.25rem;
+	border-radius: 50%;
+	background-color: color-mix(in srgb, var(--wp--preset--color--strawberry) 35%, var(--wp--preset--color--surface-base));
+	color: var(--wp--preset--color--action-primary-hover);
+	font-family: var(--cic-font-heading);
+	font-size: 1.25rem;
+	font-weight: var(--cic-heading-weight);
+}
+
+.cic-process__text strong {
+	display: block;
+	color: var(--cic-color-heading);
+}
+
+.cic-process__text span {
+	color: var(--cic-color-muted);
+}
+
+.cic-process__cta {
+	justify-self: center;
+}
+
+@media (min-width: 900px) {
+	.cic-process__row {
+		grid-template-columns: 1fr auto;
+	}
+
+	.cic-process__steps {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0;
+	}
+
+	.cic-process__step {
+		padding-inline: 1.25rem;
+	}
+
+	.cic-process__step + .cic-process__step {
+		border-left: 1px solid var(--cic-color-border);
+	}
+
+	.cic-process__cta {
+		justify-self: end;
+	}
+}
+
+/* Longer step texts: numbers align with the title, so the mobile line starts below the circle. */
+.cic-process--four .cic-process__step {
+	align-items: flex-start;
+}
+
+/* Four steps: two columns, then four; the button sits below so the text keeps its width. */
+@media (min-width: 900px) {
+	.cic-process--four .cic-process__row {
+		grid-template-columns: 1fr;
+		gap: 2.25rem;
+	}
+
+	.cic-process--four .cic-process__steps {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		row-gap: 1.75rem;
+	}
+
+	.cic-process--four .cic-process__step:nth-child(odd) {
+		border-left: 0;
+	}
+
+	.cic-process--four .cic-process__cta {
+		justify-self: center;
+	}
+}
+
+@media (min-width: 1200px) {
+	.cic-process--four .cic-process__steps {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+
+	.cic-process--four .cic-process__step:nth-child(3) {
+		border-left: 1px solid var(--cic-color-border);
+	}
+}
+
+/* ------------------------------------------------------------------ *
+ * Treat text sections (flavors, why choose us) and FAQ question headings
+ * ------------------------------------------------------------------ */
+.cic-treat-copy__text {
+	max-width: 46rem;
+	margin: 1rem auto 0;
+	text-align: center;
+}
+
+.cic-treat-copy__text a[href^="tel:"] {
+	white-space: nowrap;
+}
+
+.cic-accordion__q {
+	margin: 0;
+	color: inherit;
+	font: inherit;
+	letter-spacing: inherit;
+}

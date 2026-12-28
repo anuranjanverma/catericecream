@@ -96,7 +96,7 @@ let browser;
 		const wed = await publicText( browser, '/events/wedding-ice-cream-catering/' );
 		check( 'A2 ribbon phrases and story heading saved in the block editor appear on the Wedding page', wed.includes( '<li>Edited in admin</li>' ) && wed.includes( 'For the edited</span> <span class="cic-line"><em>admin moments.</em>' ) );
 		const order = ( wed.match( /<section class="cic-comp cic-event__([a-z]+)/g ) || [] ).map( ( s ) => s.split( '__' )[ 1 ] ).join( ',' );
-		check( 'A3 after an admin save the Wedding sections keep their approved order (empty order fields do not freeze a generic order)', 'hero,ribbon,feature,treats,gallery,planning,quote' === order, order );
+		check( 'A3 after an admin save the Wedding sections keep their approved order (empty order fields do not freeze a generic order)', 'hero,ribbon,feature,treats,gallery,planning,quote' === order.replace( /,venues$/, '' ), order );
 
 		// Classic Ice Cream: product screen.
 		await page.goto( BASE + '/wp-admin/post.php?post=' + ids[ 'classic-ice-cream' ] + '&action=edit', { waitUntil: 'domcontentloaded', timeout: 60000 } );

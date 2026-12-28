@@ -36,6 +36,17 @@ Git: `7f2cbc3` Phase 00–01 baseline; `ccc05e9` Phase 02; `d055da2` Phase 03; `
 
 ---
 
+## Dippin' Dots content sheet (owner request, 2026-12-28)
+
+- Source: owner's "Dippin Dots Content Optimization" document. Built and applied locally; not committed, not deployed.
+- New optional treat sections on the split composition: `flavors`, `process` (homepage strip, four steps), `why`. Empty = not shown, so DipN' Bananas is unchanged. `Fields::TREAT_INSERTED_SECTIONS` keeps the approved 10, 20, 30… order numbers valid (Dippin' Dots has saved ones).
+- FAQ answers and the "why" text may contain links (`ViewModel::prose()`; root-relative links become full site URLs); `{phone}` = central business phone. Treat FAQ questions are H3.
+- The Our Treats row keeps its 2026-12-24 text through the new optional `cic_arch_text` field; the product description is now the detail-page text.
+- Process strip CSS moved from `home.css` to `compositions.css` (shared).
+- Install on staging/live: deploy theme + core plugin, then Events → Content update (part `dots`, data `content-20261228/dots.json`; wp-admin edits are kept). CLI: `update-20261225.php only=dots`.
+- Tests: phase07 details 23/23, browser 13/13, admin 7/7; phase03 46/46; SEO 19/19; QA 17/17; media 26/27 (M2 expected the old section list; expectation updated); phase09 review 7/8 (R8 still expects fixture-only coverage data, unrelated).
+- Local backup before the change: `C:\laragon\backup\catericecream\dots-content-202612282034\db.sql`.
+
 ## Christmas Party event page (owner request, 2026-12-10)
 
 - New seasonal event `christmas` ("Christmas Party", Order 70, slug `christmas-party-ice-cream-catering`), composition `christmas` (hero-split → ribbon → feature → treats-brands → media → planning-band → quote-panel → photos) and Design System preset `christmas` (new tokens `holiday_red` #C8102E, `holiday_green` #1E6B45, `holiday_snow` #FFF4F3; brand plum text). Red ribbon band, candy-stripe hero edge, holly + line-snowflake motifs (static), occasion icon `gift`.

@@ -78,7 +78,8 @@ final class Fields {
 	public const TREAT_LAYOUT_SECTIONS = array(
 		// "media" (2026-10-24, owner request): authentic photos/videos after Product detail; it renders
 		// only when filled in, so pages without media keep the approved composition.
-		'split'   => array( 'hero', 'feelings', 'occasions', 'themes', 'detail', 'media', 'faq', 'quote' ),
+		// "flavors", "process" and "why" (2026-12-28, owner's Dippin' Dots content sheet) follow the same rule.
+		'split'   => array( 'hero', 'feelings', 'occasions', 'themes', 'detail', 'flavors', 'media', 'process', 'why', 'faq', 'quote' ),
 		'classic' => array( 'hero', 'feelings', 'occasions', 'themes', 'detail', 'quote' ),
 		'yogurt'  => array( 'hero', 'feelings', 'themes', 'occasions', 'detail', 'quote' ),
 	);
@@ -90,10 +91,22 @@ final class Fields {
 		'occasions' => 'Occasion pairings',
 		'themes'    => 'Theme inspiration',
 		'detail'    => 'Product detail',
+		'flavors'   => 'Flavors (shown when filled in)',
 		'media'     => 'Photos and videos',
+		'process'   => 'How it works (shown when filled in)',
+		'why'       => 'Why choose us (shown when filled in)',
 		'faq'       => 'FAQs',
 		'quote'     => 'Quote starter',
 	);
+
+	/**
+	 * Treat sections added after approval. They sit between two approved sections and do not move the
+	 * approved 10, 20, 30… positions, so order numbers already saved on a treat keep working.
+	 */
+	public const TREAT_INSERTED_SECTIONS = array( 'flavors', 'media', 'process', 'why' );
+
+	/** Steps in the treat "how it works" strip. */
+	public const TREAT_STEP_SLOTS = 4;
 
 	/** Event sections (labels for the section controls); each layout uses its own subset. */
 	public const EVENT_SECTIONS = array(
@@ -276,12 +289,35 @@ final class Fields {
 	}
 
 	/**
+	 * Default order numbers: 10, 20, 30… for approved sections; inserted sections get the numbers
+	 * just after the section before them (50 → 51, 52…).
+	 *
+	 * @param string[] $keys     Section keys in order.
+	 * @param string[] $inserted Keys that do not take a full step.
+	 * @return array<string, int>
+	 */
+	public static function section_positions( array $keys, array $inserted = array() ): array {
+		$out  = array();
+		$base = $extra = 0;
+		foreach ( $keys as $key ) {
+			if ( in_array( $key, $inserted, true ) ) {
+				$extra++;
+			} else {
+				$base += 10;
+				$extra = 0;
+			}
+			$out[ $key ] = $base + $extra;
+		}
+		return $out;
+	}
+
+	/**
 	 * Section visibility, order and optional preset for a list of sections.
 	 *
 	 * @param array<string, string> $sections Section key => label.
 	 * @return array<int, array<string, mixed>>
 	 */
-	public static function section_controls( array $sections ): array {
+	public static function section_controls( array $sections, array $inserted = array() ): array {
 		$contexts = array( '' => 'Inherit page preset' );
 		foreach ( Schema::contexts() as $key => $def ) {
 			$contexts[ $key ] = $def['label'];
@@ -289,11 +325,10 @@ final class Fields {
 		$fields = array(
 			self::f( 'message', 'cic_sections_help', 'How sections work', array( 'message' => 'Sections appear in the approved order of this page\'s composition by default (leave the order empty to keep it). Untick a section to hide it, enter an order number to move it, or choose a preset to restyle just that section. Empty sections, and sections that are not part of the chosen composition, are not shown.' ) ),
 		);
-		$i = 0;
+		$positions = self::section_positions( array_keys( $sections ), $inserted );
 		foreach ( $sections as $key => $label ) {
-			$i++;
 			$fields[] = self::f( 'true_false', 'cic_sec_' . $key . '_on', $label . ': show', array( 'default_value' => 1, 'ui' => 1, 'wrapper' => array( 'width' => '30' ) ) );
-			$fields[] = self::f( 'number', 'cic_sec_' . $key . '_order', $label . ': order', array( 'default_value' => '', 'placeholder' => (string) ( $i * 10 ), 'instructions' => 'Empty = approved order.', 'min' => 0, 'max' => 999, 'step' => 1, 'wrapper' => array( 'width' => '30' ) ) );
+			$fields[] = self::f( 'number', 'cic_sec_' . $key . '_order', $label . ': order', array( 'default_value' => '', 'placeholder' => (string) $positions[ $key ], 'instructions' => 'Empty = approved order.', 'min' => 0, 'max' => 999, 'step' => 1, 'wrapper' => array( 'width' => '30' ) ) );
 			$fields[] = self::f( 'select', 'cic_sec_' . $key . '_preset', $label . ': preset', array( 'choices' => $contexts, 'default_value' => '', 'wrapper' => array( 'width' => '40' ) ) );
 		}
 		return $fields;
@@ -802,7 +837,8 @@ final class Fields {
 			$fields[] = self::text( "cic_chip_{$i}_label", "Feeling chip {$i}: label" );
 		}
 		$fields[] = self::tab( 'treat_catalogue', 'Our Treats row' );
-		$fields[] = self::f( 'message', 'cic_arch_help', 'Catalogue row', array( 'message' => 'How this treat appears on the Our Treats page. The description is the product\'s long description; the photo is its product image.' ) );
+		$fields[] = self::f( 'message', 'cic_arch_help', 'Catalogue row', array( 'message' => 'How this treat appears on the Our Treats page. The description is the product\'s long description unless a row description is entered here; the photo is its product image.' ) );
+		$fields[] = self::area( 'cic_arch_text', 'Row description (optional)', 'Empty = the product\'s long description.' );
 		$fields[] = self::text( 'cic_arch_badge', 'Badge', 'e.g. Brand favourite / Frozen favourite.' );
 		$fields[] = self::text( 'cic_arch_subtitle', 'Subtitle', 'One line under the name, e.g. Tiny beads. A different kind of ice cream.' );
 		$fields[] = self::text( 'cic_arch_experience', '"The experience" line' );
@@ -839,6 +875,9 @@ final class Fields {
 			$fields[] = self::text( "cic_point_{$i}_label", "Detail point {$i}: label" );
 		}
 		$fields[] = self::area( 'cic_ingredient_note', 'Ingredient / dietary note', 'Client-approved wording only. No dietary guarantees.', 2 );
+		$fields[] = self::tab( 'treat_flavors', 'Flavors' );
+		$fields[] = self::heading( 'cic_treat_flavors_heading', 'Section heading' );
+		$fields[] = self::area( 'cic_treat_flavors_text', 'Text', 'Only flavors the business really offers. Shown on the Dippin\' Dots / DipN\' Bananas composition when filled in.', 5 );
 		$fields[] = self::tab( 'treat_media', 'Photos and videos' );
 		$fields[] = self::f( 'message', 'cic_media_help', 'Authentic photos and videos', array( 'message' => 'Real photos and short videos only (Dippin’ Dots and DipN’ Bananas compositions). For a photo, choose it in "Photo or poster". For a video, upload the MP4 in "Video" and choose a WebP frame from the same footage as its poster. Videos never play on their own and load only when a visitor presses play. Captions describe only what is visible: no names, dates, places or claims.' ) );
 		$fields[] = self::heading( 'cic_media_heading', 'Section heading' );
@@ -848,6 +887,15 @@ final class Fields {
 			$fields[] = self::f( 'file', "cic_media_{$i}_video", "Item {$i}: video (optional)", array( 'return_format' => 'id', 'library' => 'all', 'mime_types' => 'mp4,webm', 'instructions' => 'MP4 (H.264) or WebM. Leave empty for a photo.' ) );
 			$fields[] = self::area( "cic_media_{$i}_caption", "Item {$i}: caption", 'What is visible, in one sentence.', 2 );
 		}
+		$fields[] = self::tab( 'treat_process', 'How it works' );
+		$fields[] = self::heading( 'cic_treat_process_heading', 'Section heading' );
+		for ( $i = 1; $i <= self::TREAT_STEP_SLOTS; $i++ ) {
+			$fields[] = self::text( "cic_treat_step_{$i}_title", "Step {$i}: title" );
+			$fields[] = self::text( "cic_treat_step_{$i}_text", "Step {$i}: text" );
+		}
+		$fields[] = self::tab( 'treat_why', 'Why choose us' );
+		$fields[] = self::heading( 'cic_treat_why_heading', 'Section heading' );
+		$fields[] = self::area( 'cic_treat_why_text', 'Text', 'Links are allowed. {phone} is replaced by the public phone number from Header, Footer & Contact.', 4 );
 		$fields[] = self::tab( 'treat_faq', 'FAQs' );
 		$fields[] = self::area( 'cic_faq_heading', 'FAQ heading', 'One line per row. (Same field as the homepage FAQ heading, so it is multi-line everywhere.)', 2 );
 		$fields[] = self::text( 'cic_treat_faq_intro', 'FAQ introduction (optional)' );
@@ -863,7 +911,7 @@ final class Fields {
 		$fields[] = self::tab( 'treat_related', 'Related' );
 		$fields[] = self::f( 'relationship', 'cic_related_products', 'Related treats', array( 'post_type' => array( 'product' ), 'post_status' => array( 'publish' ), 'filters' => array( 'search' ), 'return_format' => 'id', 'max' => 4 ) );
 		$fields[] = self::tab( 'treat_sections', 'Sections' );
-		$fields   = array_merge( $fields, self::section_controls( self::TREAT_SECTIONS ) );
+		$fields   = array_merge( $fields, self::section_controls( self::TREAT_SECTIONS, self::TREAT_INSERTED_SECTIONS ) );
 
 		return array(
 			'key'                   => 'group_cic_treat',
