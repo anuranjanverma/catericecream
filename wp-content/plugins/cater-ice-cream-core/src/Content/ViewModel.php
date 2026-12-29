@@ -21,6 +21,16 @@ final class ViewModel {
 		return wp_kses( trim( $text ), array( 'em' => array(), 'strong' => array() ) );
 	}
 
+	/** Paragraph text with links (safe HTML: a[href], em, strong). */
+	public static function prose( string $text ): string {
+		return self::site_links( wp_kses( trim( $text ), array( 'a' => array( 'href' => array() ), 'em' => array(), 'strong' => array() ) ) );
+	}
+
+	/** Root-relative links (/events/…) become full URLs of the current site, so copy works on every environment. */
+	private static function site_links( string $html ): string {
+		return (string) preg_replace_callback( '~href="(/(?!/)[^"]*)"~', static fn( $m ) => 'href="' . esc_url( home_url( $m[1] ) ) . '"', $html );
+	}
+
 	/** Multi-line heading: one <span class="cic-line"> per row. */
 	public static function lines( string $text ): string {
 		$rows = array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', $text ) ) );
@@ -96,12 +106,14 @@ final class ViewModel {
 	 * @param array<string, string> $defined Section definitions (labels; default order).
 	 * @param array<string, bool>   $has     Section key => has content.
 	 * @param string[]|null         $layout  Approved keys for the page's composition, in order.
+	 * @param string[]              $inserted Later additions that keep the approved order numbers.
 	 * @return array<int, array{key: string, preset: string}>
 	 */
-	private static function sections( int $id, array $defined, array $has, ?array $layout = null ): array {
+	private static function sections( int $id, array $defined, array $has, ?array $layout = null, array $inserted = array() ): array {
 		$out  = array();
 		$i    = 0;
 		$keys = null === $layout ? array_keys( $defined ) : array_values( array_intersect( $layout, array_keys( $defined ) ) );
+		$positions = Fields::section_positions( $keys, $inserted );
 		foreach ( $keys as $key ) {
 			$i++;
 			$on = get_post_meta( $id, 'cic_sec_' . $key . '_on', true );
@@ -113,7 +125,7 @@ final class ViewModel {
 			$out[]  = array(
 				'key'    => $key,
 				'preset' => isset( Schema::contexts()[ $preset ] ) ? $preset : '',
-				'order'  => is_numeric( $order ) ? (int) $order : $i * 10,
+				'order'  => is_numeric( $order ) ? (int) $order : $positions[ $key ],
 				'index'  => $i,
 			);
 		}
@@ -205,8 +217,8 @@ final class ViewModel {
 				'image'   => (int) get_post_thumbnail_id( $item['id'] ),
 				'excerpt' => wp_strip_all_tags( get_the_excerpt( $item['id'] ) ),
 				/* translators: %s: event name in lowercase, e.g. "birthdays". */
-				// Lowercased for the sentence, except proper nouns (Christmas).
-				'link'    => sprintf( __( 'Explore %s', 'cater-ice-cream-core' ), str_replace( 'christmas', 'Christmas', function_exists( 'mb_strtolower' ) ? mb_strtolower( $item['title'] ) : strtolower( $item['title'] ) ) ),
+				// Lowercased for the sentence, except proper nouns (Christmas, New Year).
+				'link'    => sprintf( __( 'Explore %s', 'cater-ice-cream-core' ), str_replace( array( 'christmas', 'new year' ), array( 'Christmas', 'New Year' ), function_exists( 'mb_strtolower' ) ? mb_strtolower( $item['title'] ) : strtolower( $item['title'] ) ) ),
 			);
 		}
 		return $events;
@@ -216,6 +228,9 @@ final class ViewModel {
 	public static function event_options(): array {
 		$options = array();
 		foreach ( Catalog::selectable_events() as $item ) {
+			if ( Catalog::is_hidden( (int) $item['id'] ) ) {
+				continue;
+			}
 			$options[ $item['key'] ] = $item['title'];
 		}
 		$options['other'] = __( 'Other occasion', 'cater-ice-cream-core' );
@@ -713,7 +728,7 @@ final class ViewModel {
 				'image'      => $product ? (int) $product->get_image_id() : 0,
 				'badge'      => self::m( $item['id'], 'cic_arch_badge' ),
 				'subtitle'   => self::m( $item['id'], 'cic_arch_subtitle' ) ?: self::m( $item['id'], 'cic_card_tagline' ),
-				'text'       => $product ? wp_strip_all_tags( (string) $product->get_description() ) : '',
+				'text'       => self::m( (int) $item['id'], 'cic_arch_text' ) ?: ( $product ? wp_strip_all_tags( (string) $product->get_description() ) : '' ),
 				'experience' => self::m( $item['id'], 'cic_arch_experience' ),
 				'discuss'    => self::m( $item['id'], 'cic_arch_discuss' ),
 				/* translators: %s: treat name. */
@@ -1072,12 +1087,22 @@ final class ViewModel {
 			$feelings[] = array( 'icon' => self::m( $id, "cic_feel_{$i}_icon" ), 'title' => self::m( $id, "cic_feel_{$i}_title" ), 'text' => self::m( $id, "cic_feel_{$i}_text" ) );
 		}
 
+		$contact = Contact::get();
+		$steps   = array();
+		for ( $i = 1; $i <= Fields::TREAT_STEP_SLOTS; $i++ ) {
+			$steps[] = array( 'title' => self::m( $id, "cic_treat_step_{$i}_title" ), 'text' => self::m( $id, "cic_treat_step_{$i}_text" ) );
+		}
+		$phone = '' !== $contact['phone_href'] ? '<a href="' . esc_url( $contact['phone_href'] ) . '">' . esc_html( $contact['phone'] ) . '</a>' : esc_html( $contact['phone'] );
+
 		// Paired occasions follow the central event order (the events' Order field).
 		$rank  = Catalog::event_rank();
 		$pairs = Pairings::for_product( $id, true );
 		usort( $pairs, static fn( $a, $b ) => ( $rank[ (int) $a['event_id'] ] ?? PHP_INT_MAX ) <=> ( $rank[ (int) $b['event_id'] ] ?? PHP_INT_MAX ) );
 		$occasions = array();
 		foreach ( $pairs as $row ) {
+			if ( ! Catalog::is_listed( (int) $row['event_id'] ) ) {
+				continue; // Hidden, or a seasonal event out of season.
+			}
 			$occasions[] = array(
 				'event_id'    => $row['event_id'],
 				'event_key'   => Catalog::key( (int) $row['event_id'] ),
@@ -1136,17 +1161,31 @@ final class ViewModel {
 			),
 			'detail'    => array(
 				'heading'    => self::rich( self::m( $id, 'cic_detail_heading' ) ),
-				'body'       => (string) $product->get_description(),
+				'body'       => self::site_links( (string) $product->get_description() ),
 				'texture'    => self::m( $id, 'cic_detail_texture' ),
 				'options'    => self::m( $id, 'cic_detail_options' ),
 				'image'      => self::img( $id, 'cic_detail_image' ),
 				'points'     => self::filled( $points, 'label' ),
 				'ingredient' => self::m( $id, 'cic_ingredient_note' ),
 			),
+			'flavors'   => array(
+				'heading' => self::rich( self::m( $id, 'cic_treat_flavors_heading' ) ),
+				'text'    => self::prose( self::m( $id, 'cic_treat_flavors_text' ) ),
+			),
 			'media'     => array(
 				'heading' => self::rich( self::m( $id, 'cic_media_heading' ) ),
 				'intro'   => self::m( $id, 'cic_media_intro' ),
 				'items'   => self::media( $id ),
+			),
+			'process'   => array(
+				'heading' => self::rich( self::m( $id, 'cic_treat_process_heading' ) ),
+				'steps'   => self::filled( $steps, 'title' ),
+				'cta'     => $contact['quote_label'],
+				'url'     => self::quote_url( 'treat', $key ),
+			),
+			'why'       => array(
+				'heading' => self::rich( self::m( $id, 'cic_treat_why_heading' ) ),
+				'text'    => str_replace( '{phone}', $phone, self::prose( self::m( $id, 'cic_treat_why_text' ) ) ),
 			),
 			'faq'       => array(
 				'heading' => self::rich( self::m( $id, 'cic_faq_heading' ) ?: __( 'Good to know.', 'cater-ice-cream-core' ) ),
@@ -1172,11 +1211,15 @@ final class ViewModel {
 				'occasions' => (bool) $vm['occasions']['items'],
 				'themes'    => (bool) $vm['themes']['items'],
 				'detail'    => '' !== $vm['detail']['heading'] && ( '' !== trim( $vm['detail']['body'] ) || $vm['detail']['points'] ),
+				'flavors'   => '' !== $vm['flavors']['heading'] && '' !== $vm['flavors']['text'],
 				'media'     => (bool) $vm['media']['items'],
+				'process'   => '' !== $vm['process']['heading'] && $vm['process']['steps'],
+				'why'       => '' !== $vm['why']['heading'] && '' !== $vm['why']['text'],
 				'faq'       => (bool) $vm['faq']['items'],
 				'quote'     => true,
 			),
-			Fields::TREAT_LAYOUT_SECTIONS[ $layout ]
+			Fields::TREAT_LAYOUT_SECTIONS[ $layout ],
+			Fields::TREAT_INSERTED_SECTIONS
 		);
 		return $vm;
 	}

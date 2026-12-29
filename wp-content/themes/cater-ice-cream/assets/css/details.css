@@ -201,6 +201,7 @@
 .cic-event--graduation .cic-event__hero,
 .cic-event--anniversary .cic-event__hero,
 .cic-event--corporate .cic-event__hero,
+.cic-event--new-year .cic-event__hero,
 .cic-event--standard .cic-event__hero {
 	padding-bottom: 0;
 	text-align: left;
@@ -1739,7 +1740,8 @@
    from 900 px the photo fills its column and the row height (cover crop) instead of growing wider
    and running under the text. Other compositions keep their approved sizes. */
 @media (min-width: 900px) {
-	.cic-event--christmas .cic-feature--split .cic-feature__photo {
+	.cic-event--christmas .cic-feature--split .cic-feature__photo,
+	.cic-event--new-year .cic-feature--split .cic-feature__photo {
 		width: 100%;
 		aspect-ratio: auto;
 	}
@@ -1750,4 +1752,63 @@
 		top: -0.5rem;
 		width: 4rem;
 	}
+}
+
+/* ------------------------------------------------------------------ *
+ * New Year (2026-12-28): the brand plum with champagne gold details,
+ * from the "new-year" preset roles. Gold is decorative only. No motion.
+ * ------------------------------------------------------------------ */
+.cic-split-hero__spark {
+	position: relative;
+	display: inline-block;
+	width: 1.1em;
+	margin-left: 0.2em;
+	color: var(--cic-color-decor);
+	vertical-align: -0.1em;
+}
+
+.cic-event--new-year .cic-split-hero {
+	border-bottom: 4px solid var(--cic-color-decor);
+}
+
+.cic-event--new-year .cic-ribbon {
+	background-color: var(--wp--preset--color--text-primary);
+}
+
+.cic-event--new-year .cic-ribbon__list {
+	color: var(--wp--preset--color--surface-base);
+}
+
+.cic-event--new-year .cic-ribbon__list li + li::before {
+	color: var(--cic-color-decor);
+}
+
+.cic-event--new-year .cic-ribbon__inner::before,
+.cic-event--new-year .cic-ribbon__inner::after {
+	background-color: var(--cic-color-decor);
+}
+
+.cic-event--new-year .cic-feature__icon {
+	background-color: color-mix(in srgb, var(--cic-color-decor) 22%, var(--wp--preset--color--surface-base));
+	color: var(--cic-color-heading);
+}
+
+.cic-event--new-year .cic-feature__motif {
+	color: var(--cic-color-decor);
+}
+
+/* The stars would sit on the last text line on small screens. */
+@media (max-width: 899px) {
+	.cic-event--new-year .cic-feature__motif {
+		display: none;
+	}
+}
+
+/* The sparkle follows the last word of the headline. */
+.cic-event--new-year .cic-split-hero__title .cic-line:has(+ .cic-split-hero__spark) {
+	display: inline;
+}
+
+.cic-event--new-year .cic-split-hero {
+	padding-bottom: 3rem;
 }

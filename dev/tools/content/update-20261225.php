@@ -3,7 +3,7 @@
  * CLI wrapper for CIC\Content\ContentUpdate (Treats + Home content and images audit, 2026-12-24/25).
  * The same update runs from wp-admin: Events → Content update (CIC\Content\ContentUpdatePage).
  *
- * Usage: wp eval-file dev/tools/content/update-20261225.php [dry-run] [only=treats|home|images]
+ * Usage: wp eval-file dev/tools/content/update-20261225.php [dry-run] [only=treats|home|images|dots|new-year]
  * Compare-and-set (wp-admin edits are kept); safe to re-run. Purge page caches afterwards (done
  * automatically after a write).
  *

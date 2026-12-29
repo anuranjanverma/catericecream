@@ -1,7 +1,7 @@
 <?php
 /**
  * Single event. Each composition (designs/04 Birthday, 05 Wedding, 06 Anniversary, 07 Corporate;
- * Graduation Parties and Proms added 2026-10-22, the seasonal Christmas page 2026-12-10, from the
+ * Graduation Parties and Proms added 2026-10-22, the seasonal Christmas page 2026-12-10, New Year 2026-12-28, from the
  * same component families) has its own
  * approved sections and order (CIC\Content\Fields::EVENT_LAYOUT_SECTIONS) and its own
  * section variants where the references differ, so the pages are not one reordered template.
@@ -19,6 +19,7 @@ $cic_variants = array(
 	'anniversary' => array( 'hero' => 'hero-split', 'treats' => 'treats-brands', 'planning' => 'planning-band', 'quote' => 'quote-panel' ),
 	'corporate'   => array( 'hero' => 'hero-split', 'treats' => 'treats-brands', 'planning' => 'planning-band', 'quote' => 'quote-panel' ),
 	'christmas'   => array( 'hero' => 'hero-split', 'treats' => 'treats-brands', 'planning' => 'planning-band', 'quote' => 'quote-panel' ),
+	'new-year'    => array( 'hero' => 'hero-split', 'treats' => 'treats-brands', 'planning' => 'planning-band', 'quote' => 'quote-panel' ),
 	'standard'    => array( 'hero' => 'hero-split', 'treats' => 'treats-brands', 'planning' => 'planning-band', 'quote' => 'quote-panel' ),
 );
 

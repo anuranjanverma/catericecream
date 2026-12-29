@@ -12,6 +12,7 @@ defined( 'ABSPATH' ) || exit;
 
 $cic_vm       = $args['vm'];
 $cic_variants = array(
+	'split'   => array( 'flavors' => 'copy', 'why' => 'copy' ),
 	'classic' => array( 'hero' => 'hero-classic', 'occasions' => 'occasions-rows', 'quote' => 'quote-faq' ),
 	'yogurt'  => array( 'hero' => 'hero-yogurt', 'occasions' => 'occasions-cards', 'quote' => 'quote-trio' ),
 );

@@ -61,8 +61,8 @@ final class ContentUpdatePage {
 		$errs = array_filter( $plan, static fn( $r ) => 'error' === $r['result'] );
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Content update 2026-12-25', 'cater-ice-cream-core' ); ?></h1>
-			<p><?php esc_html_e( 'Our Treats copy and FAQs, Home headings, paragraphs, FAQs and event card text, and twelve replacement photos (SEO content and images audits). Anything edited in wp-admin is kept. Nothing is deleted. Take a backup first on a live site.', 'cater-ice-cream-core' ); ?></p>
+			<h1><?php esc_html_e( 'Content update', 'cater-ice-cream-core' ); ?></h1>
+			<p><?php esc_html_e( 'Our Treats copy and FAQs, Home headings, paragraphs, FAQs and event card text, and twelve replacement photos (SEO content and images audits, 2026-12-25); Dippin\' Dots page copy, new sections and FAQs; the New Year Party event; Christmas hidden from menus and lists but still live and indexed (2026-12-28). Anything edited in wp-admin is kept. Nothing is deleted. Take a backup first on a live site.', 'cater-ice-cream-core' ); ?></p>
 			<?php
 			if ( $done ) {
 				$this->table( __( 'Done just now', 'cater-ice-cream-core' ), $done );

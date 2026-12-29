@@ -232,13 +232,13 @@ final class ChristmasBatch {
 	}
 
 	/** @return array{step: string, result: string, note?: string} */
-	private static function menu( int $event, bool $dry ): array {
+	public static function menu( int $event, bool $dry, string $slug = 'christmas-party-ice-cream-catering', string $title = 'Christmas Party' ): array {
 		$menu = (int) ( get_nav_menu_locations()['primary'] ?? 0 );
 		if ( ! $menu ) {
 			return array( 'step' => 'menu', 'result' => 'skipped', 'note' => 'no primary menu' );
 		}
 		$parent = 0;
-		$target = $event ? trim( (string) wp_parse_url( (string) get_permalink( $event ), PHP_URL_PATH ), '/' ) : 'events/christmas-party-ice-cream-catering';
+		$target = $event ? trim( (string) wp_parse_url( (string) get_permalink( $event ), PHP_URL_PATH ), '/' ) : 'events/' . $slug;
 		foreach ( (array) wp_get_nav_menu_items( $menu ) as $item ) {
 			$path = trim( (string) wp_parse_url( (string) $item->url, PHP_URL_PATH ), '/' );
 			if ( 'events' === $path && ! $item->menu_item_parent ) {
@@ -252,7 +252,7 @@ final class ChristmasBatch {
 			return array( 'step' => 'menu', 'result' => 'skipped', 'note' => 'no "Events" item in the primary menu' );
 		}
 		if ( $dry || ! $event ) {
-			return array( 'step' => 'menu', 'result' => 'would add', 'note' => 'Christmas Party under Events (shown only in season)' );
+			return array( 'step' => 'menu', 'result' => 'would add', 'note' => $title . ' under Events (shown only in season)' );
 		}
 		$id = wp_update_nav_menu_item(
 			$menu,

@@ -3,6 +3,11 @@
  * Content update 2026-12-24/25 (SEO sheets: Treats Content, Home Page Content, Images Audit):
  * Our Treats copy + FAQs, Home headings/paragraphs/FAQs/event card text, twelve replacement photos.
  *
+ * Part "dots" (2026-12-28): the owner's Dippin' Dots content sheet (data/content-20261228/dots.json).
+ *
+ * Part "new-year" (2026-12-28): the New Year Party event, its menu link, and Christmas hidden from
+ * the website (page, indexing and sitemap unchanged).
+ *
  * One implementation for both entry points: the wp-admin page (ContentUpdatePage) and the CLI
  * wrapper dev/tools/content/update-20261225.php. Compare-and-set: a field or slot is changed only
  * while it still holds the previous default (or is empty); anything edited in wp-admin is reported
@@ -21,7 +26,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class ContentUpdate {
 
-	public const PARTS = array( 'treats', 'home', 'images' );
+	public const PARTS = array( 'treats', 'home', 'images', 'dots', 'new-year' );
 
 	/** @var array<int, array<string, string>> */
 	private static array $rows = array();
@@ -31,14 +36,14 @@ final class ContentUpdate {
 	}
 
 	/** @return array<string, mixed>|null */
-	private static function json( string $name ): ?array {
-		$raw  = is_readable( self::dir() . 'content-20261225/' . $name ) ? file_get_contents( self::dir() . 'content-20261225/' . $name ) : false; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+	private static function json( string $name, string $set = 'content-20261225' ): ?array {
+		$raw  = is_readable( self::dir() . $set . '/' . $name ) ? file_get_contents( self::dir() . $set . '/' . $name ) : false; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 		$data = false === $raw ? null : json_decode( $raw, true );
 		return is_array( $data ) ? $data : null;
 	}
 
 	public static function available(): bool {
-		return null !== self::json( 'treats.json' ) && null !== self::json( 'home.json' ) && is_dir( self::dir() . 'images-20261225' );
+		return null !== self::json( 'treats.json' ) && null !== self::json( 'home.json' ) && null !== self::json( 'dots.json', 'content-20261228' ) && is_dir( self::dir() . 'images-20261225' );
 	}
 
 	private static function note( string $result, string $step, string $note = '' ): void {
@@ -76,7 +81,7 @@ final class ContentUpdate {
 	public static function run( bool $dry, array $parts = self::PARTS ): array {
 		self::$rows = array();
 		if ( ! self::available() ) {
-			self::note( 'error', 'package', 'Data files missing (core plugin data/content-20261225/ and data/images-20261225/). Deploy the current Cater Ice Cream Core plugin first.' );
+			self::note( 'error', 'package', 'Data files missing (core plugin data/content-20261225/, data/content-20261228/ and data/images-20261225/). Deploy the current Cater Ice Cream Core plugin first.' );
 			return self::$rows;
 		}
 		if ( in_array( 'treats', $parts, true ) ) {
@@ -87,6 +92,12 @@ final class ContentUpdate {
 		}
 		if ( in_array( 'images', $parts, true ) ) {
 			self::images( $dry );
+		}
+		if ( in_array( 'dots', $parts, true ) ) {
+			self::dots( $dry );
+		}
+		if ( in_array( 'new-year', $parts, true ) ) {
+			self::new_year( $dry );
 		}
 		if ( ! $dry && self::wrote() ) {
 			BlogBatch::purge_page_cache();
@@ -120,7 +131,7 @@ final class ContentUpdate {
 		foreach ( $d['new']['page'] as $field => $value ) {
 			$olds = array( '' );
 			if ( isset( $d['old']['page'][ $field ] ) ) {
-				$olds[] = $d['old']['page'][ $field ];
+				$olds = array_merge( $olds, (array) $d['old']['page'][ $field ] );
 			}
 			self::meta( $shop, 'Our Treats', $field, $olds, $value, $dry, true );
 		}
@@ -130,10 +141,73 @@ final class ContentUpdate {
 				self::note( 'skipped', "treat $key description", 'treat not found' );
 				continue;
 			}
+			if ( 'dippin-dots' === $key && self::norm( get_post_field( 'post_content', $id ) ) === self::json( 'dots.json', 'content-20261228' )['new']['description'] ) {
+				self::note( 'done', "treat $key description", 'replaced by the 2026-12-28 text' );
+				continue;
+			}
 			if ( self::decide( "treat $key description", self::norm( get_post_field( 'post_content', $id ), true ), array( '', $d['old']['treats'][ $key ] ), $value, $dry ) ) {
 				wp_update_post( wp_slash( array( 'ID' => $id, 'post_content' => $value ) ) );
 			}
 		}
+	}
+
+	/** Dippin' Dots page copy, new sections and FAQs (2026-12-28). */
+	private static function dots( bool $dry ): void {
+		$d  = self::json( 'dots.json', 'content-20261228' );
+		$id = self::by_key( 'product', 'dippin-dots' );
+		if ( ! $id ) {
+			self::note( 'skipped', "Dippin' Dots page", 'treat not found' );
+			return;
+		}
+		foreach ( $d['new']['fields'] as $field => $value ) {
+			$olds = array( '' );
+			if ( isset( $d['old']['fields'][ $field ] ) ) {
+				$olds[] = $d['old']['fields'][ $field ];
+			}
+			self::meta( $id, "Dippin' Dots", $field, $olds, $value, $dry );
+		}
+		$new = $d['new']['description'];
+		$raw = self::norm( get_post_field( 'post_content', $id ) );
+		if ( $raw !== $new && ! in_array( self::norm( $raw, true ), array_merge( array( '' ), $d['old']['descriptions'] ), true ) ) {
+			self::note( 'kept', "Dippin' Dots description", 'edited in wp-admin; not overwritten' );
+			return;
+		}
+		// The Our Treats row keeps its approved text; the new description is for the detail page only.
+		self::meta( $id, "Dippin' Dots", 'cic_arch_text', array( '' ), $d['new']['row_text'], $dry );
+		if ( self::decide( "Dippin' Dots description", $raw === $new ? $raw : '', array( '' ), $new, $dry ) ) {
+			wp_update_post( wp_slash( array( 'ID' => $id, 'post_content' => $new ) ) );
+		}
+	}
+
+	/** New Year Party event (regular non-destructive seeder), its menu link, and Christmas hidden. */
+	private static function new_year( bool $dry ): void {
+		$id = self::by_key( EventType::POST_TYPE, 'new-year' );
+		if ( $id ) {
+			self::note( 'done', 'New Year Party event', get_post_status( $id ) );
+		} elseif ( $dry ) {
+			self::note( 'would add', 'New Year Party event', 'page, treat pairings and quote choice' );
+		} else {
+			$report = ( new Seeder() )->run( false );
+			$id     = self::by_key( EventType::POST_TYPE, 'new-year' );
+			self::note( $id ? 'added' : 'error', 'New Year Party event', $id ? '#' . $id : implode( ' ', (array) $report['messages'] ) );
+			if ( ! $id ) {
+				return;
+			}
+		}
+		$menu = ChristmasBatch::menu( $id, $dry, 'new-year-party-ice-cream-catering', 'New Year Party' );
+		self::note( 'in place' === $menu['result'] ? 'done' : $menu['result'], 'New Year Party menu link', $menu['note'] ?? '' );
+
+		$xmas = self::by_key( EventType::POST_TYPE, 'christmas' );
+		if ( ! $xmas ) {
+			self::note( 'skipped', 'Christmas hidden from the website', 'no Christmas event on this site' );
+			return;
+		}
+		$now = (string) get_post_meta( $xmas, 'cic_event_hidden', true );
+		if ( '' === $now && ! $dry ) {
+			update_post_meta( $xmas, 'cic_event_hidden', '1' );
+			update_post_meta( $xmas, '_cic_event_hidden', 'field_cic_event_hidden' );
+		}
+		self::note( '1' === $now ? 'done' : ( '' !== $now ? 'kept' : ( $dry ? 'would set' : 'set' ) ), 'Christmas hidden from the website', '0' === $now ? '"Hide from the website" is switched off on the event; switch it on there to hide it' : 'page, indexing and sitemap unchanged' );
 	}
 
 	private static function home( bool $dry ): void {
@@ -146,7 +220,7 @@ final class ContentUpdate {
 		foreach ( $d['new']['page'] as $field => $value ) {
 			$olds = array( '' );
 			if ( isset( $d['old']['page'][ $field ] ) ) {
-				$olds[] = $d['old']['page'][ $field ];
+				$olds = array_merge( $olds, (array) $d['old']['page'][ $field ] );
 			}
 			self::meta( $front, 'Home', $field, $olds, $value, $dry );
 		}
