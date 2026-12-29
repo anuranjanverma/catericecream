@@ -131,6 +131,7 @@ Handoff locations (verified):
   - **Analytics:** GA4 conversions (quote, contact, phone) are not wired yet (dataLayer pushes without GTM); add only with the owner's go-ahead.
   - **llms.txt (2026-12-01):** served by `CIC\Seo\LlmsTxt` from published, indexable pages/treats/events/posts only (no venues, cities or coverage claims beyond the approved wording); Yoast's llms.txt feature stays off.
   - **Tests:** run `dev/tests/seo-20261028/seo-test.php` (and qa-20261026 `qa-test.php`) after SEO, sitemap, location-indexing, metadata or Yoast setting changes.
+- Page cache (owner, 2026-12-29): SiteGround's dynamic cache serves saved HTML, so content written by code must be followed by `CIC\Site\PageCache::purge()` (the deploy workflow and Events → Content update do this). Speed Optimizer (`sg-cachepress`) is installed on staging/live by the deploy workflow when missing, never committed to git (`.deployignore` drops `vendor/`). Keep its JavaScript/CSS combine, minify and defer options off unless the quote form is retested. When checking a live page, compare with a `?cb=…` address to tell a cached page from a real fault. Run `dev/tests/page-cache/page-cache-test.php` after changes.
 - Run browser tests one at a time and make sure each closes its browser (memory).
 - Tests must restore everything they change in `finally` (settings, statuses, fields, pairings, theme, plugins, fixtures) and close any browser on failure.
 - Never print or commit credentials from `wp-config.php`.
