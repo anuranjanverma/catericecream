@@ -283,18 +283,34 @@ jobs:
             diff "$RUNNER_TEMP/mtimes-before.txt" "$RUNNER_TEMP/mtimes-after.txt" || true
           fi
 
-      # Deploys don't touch Speed Optimizer's page cache, so visitors keep getting pre-deploy
-      # HTML until someone purges. Clear it once the files are live.
-      # Non-fatal: the deploy already succeeded; a failed purge only needs a manual purge.
-      - name: Purge page cache (Speed Optimizer file + dynamic cache)
+      # Speed Optimizer (sg-cachepress) comes from WordPress.org, not from git: .deployignore drops
+      # vendor/, and a copy in git would undo its updates. Installed only when missing, so a
+      # deactivation or setting in wp-admin is never overridden. Non-fatal.
+      - name: Install Speed Optimizer if missing
         if: ${{ github.event_name == 'push' || inputs.dry_run_only == false }}
         env:
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
         run: |
-          if ssh -o BatchMode=yes sg-deploy "cd '$DEPLOY_PATH' && wp sg purge"; then
+          if ssh -o BatchMode=yes sg-deploy "cd '$DEPLOY_PATH' && { wp plugin is-installed sg-cachepress || wp plugin install sg-cachepress --activate; } && wp plugin list --name=sg-cachepress --fields=name,status,version && echo \"page cache: \$(wp option get siteground_optimizer_enable_cache), automatic clearing: \$(wp option get siteground_optimizer_autoflush_cache)\""; then
+            echo "OK - Speed Optimizer is installed"
+          else
+            echo "::warning::Speed Optimizer could not be installed or checked - see WP Admin > Plugins"
+          fi
+
+      # Deploys don't touch SiteGround's page cache, so visitors keep getting pre-deploy HTML
+      # until someone purges. Clear it once the files are live. CIC\Site\PageCache works
+      # without the Speed Optimizer plugin (`wp sg` exists only when that plugin is active).
+      # Non-fatal: the deploy already succeeded; a failed purge only needs a manual purge.
+      - name: Purge page cache (SiteGround dynamic cache)
+        if: ${{ github.event_name == 'push' || inputs.dry_run_only == false }}
+        env:
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          result=$(ssh -o BatchMode=yes sg-deploy "cd '$DEPLOY_PATH' && wp eval 'echo CIC\Site\PageCache::purge();'" | tail -n 1) || true
+          if [ "$result" = "purged" ]; then
             echo "OK - page cache purged"
           else
-            echo "::warning::Cache purge failed - purge manually: WP Admin > Speed Optimizer > Caching > Purge (visitors may see old pages until then)"
+            echo "::warning::Cache purge failed (${result:-no answer}) - purge manually: Site Tools > Speed > Caching > Dynamic Cache > Flush (visitors may see old pages until then)"
           fi
 
       - name: Upload deploy log
@@ -563,18 +579,34 @@ jobs:
             diff "$RUNNER_TEMP/mtimes-before.txt" "$RUNNER_TEMP/mtimes-after.txt" || true
           fi
 
-      # Deploys don't touch Speed Optimizer's page cache, so visitors keep getting pre-deploy
-      # HTML until someone purges. Clear it once the files are live.
-      # Non-fatal: the deploy already succeeded; a failed purge only needs a manual purge.
-      - name: Purge page cache (Speed Optimizer file + dynamic cache)
+      # Speed Optimizer (sg-cachepress) comes from WordPress.org, not from git: .deployignore drops
+      # vendor/, and a copy in git would undo its updates. Installed only when missing, so a
+      # deactivation or setting in wp-admin is never overridden. Non-fatal.
+      - name: Install Speed Optimizer if missing
         if: ${{ github.event_name == 'push' || inputs.dry_run_only == false }}
         env:
           DEPLOY_PATH_PROD: ${{ secrets.DEPLOY_PATH_PROD }}
         run: |
-          if ssh -o BatchMode=yes sg-deploy "cd '$DEPLOY_PATH_PROD' && wp sg purge"; then
+          if ssh -o BatchMode=yes sg-deploy "cd '$DEPLOY_PATH_PROD' && { wp plugin is-installed sg-cachepress || wp plugin install sg-cachepress --activate; } && wp plugin list --name=sg-cachepress --fields=name,status,version && echo \"page cache: \$(wp option get siteground_optimizer_enable_cache), automatic clearing: \$(wp option get siteground_optimizer_autoflush_cache)\""; then
+            echo "OK - Speed Optimizer is installed"
+          else
+            echo "::warning::Speed Optimizer could not be installed or checked - see WP Admin > Plugins"
+          fi
+
+      # Deploys don't touch SiteGround's page cache, so visitors keep getting pre-deploy HTML
+      # until someone purges. Clear it once the files are live. CIC\Site\PageCache works
+      # without the Speed Optimizer plugin (`wp sg` exists only when that plugin is active).
+      # Non-fatal: the deploy already succeeded; a failed purge only needs a manual purge.
+      - name: Purge page cache (SiteGround dynamic cache)
+        if: ${{ github.event_name == 'push' || inputs.dry_run_only == false }}
+        env:
+          DEPLOY_PATH_PROD: ${{ secrets.DEPLOY_PATH_PROD }}
+        run: |
+          result=$(ssh -o BatchMode=yes sg-deploy "cd '$DEPLOY_PATH_PROD' && wp eval 'echo CIC\Site\PageCache::purge();'" | tail -n 1) || true
+          if [ "$result" = "purged" ]; then
             echo "OK - page cache purged"
           else
-            echo "::warning::Cache purge failed - purge manually: WP Admin > Speed Optimizer > Caching > Purge (visitors may see old pages until then)"
+            echo "::warning::Cache purge failed (${result:-no answer}) - purge manually: Site Tools > Speed > Caching > Dynamic Cache > Flush (visitors may see old pages until then)"
           fi
 
       - name: Upload deploy log

@@ -10,6 +10,8 @@
 
 namespace CIC\Content;
 
+use CIC\Site\PageCache;
+
 defined( 'ABSPATH' ) || exit;
 
 final class ContentUpdatePage {
@@ -47,14 +49,16 @@ final class ContentUpdatePage {
 		if ( ! self::allowed() ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to run this update.', 'cater-ice-cream-core' ), '', array( 'response' => 403 ) );
 		}
-		$done = array();
+		$done  = array();
+		$cache = '';
 		if ( 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
 			check_admin_referer( self::NONCE );
 			wp_raise_memory_limit( 'admin' );
 			if ( function_exists( 'set_time_limit' ) ) {
 				@set_time_limit( 300 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
 			}
-			$done = ContentUpdate::run( false );
+			$done  = ContentUpdate::run( false );
+			$cache = PageCache::purge(); // Visitors would otherwise keep getting pages saved before (or during) the update.
 		}
 		$plan = ContentUpdate::run( true );
 		$todo = array_filter( $plan, static fn( $r ) => str_starts_with( $r['result'], 'would' ) );
@@ -66,6 +70,11 @@ final class ContentUpdatePage {
 			<?php
 			if ( $done ) {
 				$this->table( __( 'Done just now', 'cater-ice-cream-core' ), $done );
+				if ( PageCache::PURGED === $cache ) {
+					echo '<div class="notice notice-success inline"><p>' . esc_html__( 'The page cache was cleared, so visitors see the changes now.', 'cater-ice-cream-core' ) . '</p></div>';
+				} elseif ( PageCache::FAILED === $cache ) {
+					echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'The page cache could not be cleared. Clear it in SiteGround: Site Tools → Speed → Caching → Dynamic Cache.', 'cater-ice-cream-core' ) . '</p></div>';
+				}
 			}
 			$this->table( __( 'Plan for this site', 'cater-ice-cream-core' ), $plan );
 			?>
