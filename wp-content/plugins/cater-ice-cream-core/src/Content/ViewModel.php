@@ -217,8 +217,8 @@ final class ViewModel {
 				'image'   => (int) get_post_thumbnail_id( $item['id'] ),
 				'excerpt' => wp_strip_all_tags( get_the_excerpt( $item['id'] ) ),
 				/* translators: %s: event name in lowercase, e.g. "birthdays". */
-				// Lowercased for the sentence, except proper nouns (Christmas, New Year).
-				'link'    => sprintf( __( 'Explore %s', 'cater-ice-cream-core' ), str_replace( array( 'christmas', 'new year' ), array( 'Christmas', 'New Year' ), function_exists( 'mb_strtolower' ) ? mb_strtolower( $item['title'] ) : strtolower( $item['title'] ) ) ),
+				// Lowercased for the sentence, except proper nouns (Christmas, New Year, Valentine's Day).
+				'link'    => sprintf( __( 'Explore %s', 'cater-ice-cream-core' ), preg_replace( '/valentine(.{1,8}?)s day/u', 'Valentine$1s Day', str_replace( array( 'christmas', 'new year' ), array( 'Christmas', 'New Year' ), function_exists( 'mb_strtolower' ) ? mb_strtolower( $item['title'] ) : strtolower( $item['title'] ) ) ) ),
 			);
 		}
 		return $events;

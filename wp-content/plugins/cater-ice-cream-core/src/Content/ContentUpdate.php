@@ -8,6 +8,9 @@
  * Part "new-year" (2026-12-28): the New Year Party event, its menu link, and Christmas hidden from
  * the website (page, indexing and sitemap unchanged).
  *
+ * Part "valentines" (2026-12-29): the Valentine's Day event, hidden from the website from the start
+ * (page live, indexable and in the sitemap), and its menu link (appears once it is no longer hidden).
+ *
  * One implementation for both entry points: the wp-admin page (ContentUpdatePage) and the CLI
  * wrapper dev/tools/content/update-20261225.php. Compare-and-set: a field or slot is changed only
  * while it still holds the previous default (or is empty); anything edited in wp-admin is reported
@@ -26,7 +29,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class ContentUpdate {
 
-	public const PARTS = array( 'treats', 'home', 'images', 'dots', 'new-year' );
+	public const PARTS = array( 'treats', 'home', 'images', 'dots', 'new-year', 'valentines' );
 
 	/** @var array<int, array<string, string>> */
 	private static array $rows = array();
@@ -98,6 +101,9 @@ final class ContentUpdate {
 		}
 		if ( in_array( 'new-year', $parts, true ) ) {
 			self::new_year( $dry );
+		}
+		if ( in_array( 'valentines', $parts, true ) ) {
+			self::valentines( $dry );
 		}
 		if ( ! $dry && self::wrote() ) {
 			BlogBatch::purge_page_cache();
@@ -179,20 +185,39 @@ final class ContentUpdate {
 		}
 	}
 
-	/** New Year Party event (regular non-destructive seeder), its menu link, and Christmas hidden. */
-	private static function new_year( bool $dry ): void {
-		$id = self::by_key( EventType::POST_TYPE, 'new-year' );
+	/** Add one seeded event (regular non-destructive seeder). @return int|null Event ID (0 = dry run), null on error. */
+	private static function event( string $key, string $title, string $what, bool $dry ): ?int {
+		$id = self::by_key( EventType::POST_TYPE, $key );
 		if ( $id ) {
-			self::note( 'done', 'New Year Party event', get_post_status( $id ) );
+			self::note( 'done', $title . ' event', get_post_status( $id ) );
 		} elseif ( $dry ) {
-			self::note( 'would add', 'New Year Party event', 'page, treat pairings and quote choice' );
+			self::note( 'would add', $title . ' event', $what );
 		} else {
 			$report = ( new Seeder() )->run( false );
-			$id     = self::by_key( EventType::POST_TYPE, 'new-year' );
-			self::note( $id ? 'added' : 'error', 'New Year Party event', $id ? '#' . $id : implode( ' ', (array) $report['messages'] ) );
+			$id     = self::by_key( EventType::POST_TYPE, $key );
+			self::note( $id ? 'added' : 'error', $title . ' event', $id ? '#' . $id : implode( ' ', (array) $report['messages'] ) );
 			if ( ! $id ) {
-				return;
+				return null;
 			}
+		}
+		return $id;
+	}
+
+	/** Valentine's Day: seeded hidden, so its menu link stays out of the menus until the event is shown. */
+	private static function valentines( bool $dry ): void {
+		$id = self::event( 'valentines', "Valentine's Day", 'page and treat pairings; hidden from menus, lists and quote choices, indexable and in the sitemap', $dry );
+		if ( null === $id ) {
+			return;
+		}
+		$menu = ChristmasBatch::menu( $id, $dry, 'valentines-day-ice-cream-catering', "Valentine's Day" );
+		self::note( 'in place' === $menu['result'] ? 'done' : $menu['result'], "Valentine's Day menu link", 'would add' === $menu['result'] || 'added' === $menu['result'] ? 'not visible while the event is hidden' : ( $menu['note'] ?? '' ) );
+	}
+
+	/** New Year Party event (regular non-destructive seeder), its menu link, and Christmas hidden. */
+	private static function new_year( bool $dry ): void {
+		$id = self::event( 'new-year', 'New Year Party', 'page, treat pairings and quote choice', $dry );
+		if ( null === $id ) {
+			return;
 		}
 		$menu = ChristmasBatch::menu( $id, $dry, 'new-year-party-ice-cream-catering', 'New Year Party' );
 		self::note( 'in place' === $menu['result'] ? 'done' : $menu['result'], 'New Year Party menu link', $menu['note'] ?? '' );

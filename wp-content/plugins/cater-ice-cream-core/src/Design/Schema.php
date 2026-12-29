@@ -279,6 +279,17 @@ final class Schema {
 					'decor'       => 'wedding_gold',
 				),
 			),
+			// Valentine's Day (2026-12-29): blush bands and strawberry hearts, from existing tokens.
+			'valentines'  => array(
+				'label' => "Valentine's Day",
+				'kind'  => 'event',
+				'roles' => array(
+					'surface_alt' => 'treat_blush',
+					'accent'      => 'strawberry',
+					'accent_2'    => 'wedding_blush',
+					'decor'       => 'strawberry',
+				),
+			),
 			'anniversary' => array(
 				'label' => 'Anniversary',
 				'kind'  => 'event',

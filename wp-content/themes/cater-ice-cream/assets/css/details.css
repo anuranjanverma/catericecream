@@ -202,6 +202,7 @@
 .cic-event--anniversary .cic-event__hero,
 .cic-event--corporate .cic-event__hero,
 .cic-event--new-year .cic-event__hero,
+.cic-event--valentines .cic-event__hero,
 .cic-event--standard .cic-event__hero {
 	padding-bottom: 0;
 	text-align: left;
@@ -1741,7 +1742,8 @@
    and running under the text. Other compositions keep their approved sizes. */
 @media (min-width: 900px) {
 	.cic-event--christmas .cic-feature--split .cic-feature__photo,
-	.cic-event--new-year .cic-feature--split .cic-feature__photo {
+	.cic-event--new-year .cic-feature--split .cic-feature__photo,
+	.cic-event--valentines .cic-feature--split .cic-feature__photo {
 		width: 100%;
 		aspect-ratio: auto;
 	}
@@ -1799,7 +1801,8 @@
 
 /* The stars would sit on the last text line on small screens. */
 @media (max-width: 899px) {
-	.cic-event--new-year .cic-feature__motif {
+	.cic-event--new-year .cic-feature__motif,
+	.cic-event--valentines .cic-feature__motif {
 		display: none;
 	}
 }
@@ -1811,4 +1814,13 @@
 
 .cic-event--new-year .cic-split-hero {
 	padding-bottom: 3rem;
+}
+
+/* Valentine's Day (2026-12-29): blush bands from the "valentines" preset roles. */
+.cic-event--valentines .cic-split-hero {
+	background: linear-gradient(180deg, var(--cic-color-surface-alt), var(--cic-color-surface));
+}
+
+.cic-event--valentines .cic-plan-band {
+	background-color: var(--cic-color-surface-alt);
 }

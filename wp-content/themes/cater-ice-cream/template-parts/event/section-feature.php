@@ -54,7 +54,7 @@ echo cic_theme_section_open( 'cic-event', $args['section'], 'cic-section cic-fea
 				</ul>
 			<?php endif; ?>
 			<?php if ( ! $cic_wed ) : ?>
-				<?php echo cic_theme_motif( 'anniversary' === $cic_vm['layout'] ? 'hearts' : ( array( 'christmas' => 'snowflakes', 'new-year' => 'stars' )[ $cic_vm['layout'] ] ?? 'people-line' ), 'cic-feature__motif' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static decorative SVG. ?>
+				<?php echo cic_theme_motif( in_array( $cic_vm['layout'], array( 'anniversary', 'valentines' ), true ) ? 'hearts' : ( array( 'christmas' => 'snowflakes', 'new-year' => 'stars' )[ $cic_vm['layout'] ] ?? 'people-line' ), 'cic-feature__motif' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static decorative SVG. ?>
 			<?php endif; ?>
 		</div>
 	</div>

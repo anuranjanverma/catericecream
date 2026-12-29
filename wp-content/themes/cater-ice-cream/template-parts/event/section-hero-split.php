@@ -15,7 +15,7 @@ $cic_vm     = $args['vm'];
 $cic_hero   = $cic_vm['hero'];
 $cic_imgs   = $cic_hero['images'];
 $cic_shop   = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/treats/' );
-$cic_hearts = 'anniversary' === $cic_vm['layout'];
+$cic_hearts = in_array( $cic_vm['layout'], array( 'anniversary', 'valentines' ), true );
 $cic_grad   = 'graduation' === $cic_vm['layout'];
 $cic_xmas   = 'christmas' === $cic_vm['layout'];
 $cic_ny     = 'new-year' === $cic_vm['layout'];

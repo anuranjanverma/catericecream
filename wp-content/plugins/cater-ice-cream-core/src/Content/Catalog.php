@@ -188,6 +188,7 @@ final class Catalog {
 		'anniversary' => 'heart',
 		'christmas'   => 'gift',
 		'new-year'    => 'party',
+		'valentines'  => 'heart',
 	);
 
 	/** Occasion icon for an event (quote tiles, treat occasion badges). */

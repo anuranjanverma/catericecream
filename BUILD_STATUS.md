@@ -36,6 +36,15 @@ Git: `7f2cbc3` Phase 00–01 baseline; `ccc05e9` Phase 02; `d055da2` Phase 03; `
 
 ---
 
+## Valentine's Day event, hidden but indexable (owner request, 2026-12-29)
+
+- New event **Valentine's Day** (`valentines`, `/events/valentines-day-ice-cream-catering/`, Order 90, season 16 Jan to 14 Feb): own composition and preset from existing tokens, four treat pairings, FAQs, SEO title/description. Seeded with **Hide from the website** on: not in menus, cards, treat pages or quote choices; in the event sitemap and llms.txt; its own quote link preselects it.
+- To show it: Events → Valentine's Day → Visibility and season → switch off "Hide from the website". It then lists only in season.
+- Staging/live: deploy the code, then wp-admin Events → Content update (part `valentines`). Safe to repeat.
+- DB backup before the change: `C:\laragon\backup\catericecream\valentines-202612291331\`.
+
+---
+
 ## New Year Party added, Christmas hidden (owner request, 2026-12-28)
 
 - New seasonal event **New Year Party** (`new-year`, `/events/new-year-party-ice-cream-catering/`, Order 80, listed 1 Oct to 15 Jan): own composition and preset from existing tokens, four treat pairings, FAQs, SEO title/description, Events menu link, quote choice. Photos are existing temporary library images.
